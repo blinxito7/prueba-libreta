@@ -235,8 +235,8 @@
 
 <!-- hoja: movimiento -->
 <dialog class="scrim" id="sheetMov" aria-labelledby="tMov">
-  <!-- F3-00: «Apuntar» a pantalla completa en el móvil: tipo, importe grande, conceptos habituales y, abajo,
-       teclado propio (solo con pantalla táctil) y Guardar siempre a la vista -->
+  <!-- F3-00: «Apuntar» a pantalla completa en el móvil: tipo, importe grande, conceptos en recuadros y, abajo,
+       Guardar siempre a la vista. El importe se escribe con el teclado numérico del sistema. -->
   <form class="sheet full" id="formMov" aria-labelledby="tMov" novalidate>
     <div class="grip"></div>
     <div class="cuerpo">
@@ -258,8 +258,9 @@
         <select id="fRef"></select>
       </div>
       <p class="note" id="fRefInfo" hidden></p>
-      <div class="cats" id="fCats" role="group" aria-label="Conceptos habituales"></div>
-      <div class="field" id="fCatWrap">
+      <div class="cats" id="fCats" role="group" aria-label="Concepto"></div>
+      <!-- el desplegable ya no se ve: los recuadros lo eligen y el resto de la app sigue leyéndolo -->
+      <div class="field" id="fCatWrap" hidden>
         <label for="fCat" id="fCatLbl">Concepto</label>
         <select id="fCat"></select>
       </div>
@@ -267,15 +268,33 @@
         <label for="fNew">Nombre del concepto nuevo</label>
         <input id="fNew" maxlength="40" autocomplete="off" placeholder="Ej. Gimnasio">
       </div>
-      <div class="two eq">
-        <div class="field"><label for="fCuenta" id="fCuentaLbl">Pagado desde</label><select id="fCuenta"></select></div>
-        <div class="field" id="fDestWrap" hidden><label for="fDest">Hacia</label><select id="fDest"></select></div>
+      <!-- las cuentas también en recuadros; los desplegables quedan ocultos y el resto de la app los sigue leyendo -->
+      <div class="field">
+        <label for="fCuenta" id="fCuentaLbl">Pagado desde</label>
+        <div class="cats cuentas" id="fCuentas" role="group" aria-labelledby="fCuentaLbl"></div>
+        <select id="fCuenta" hidden></select>
+      </div>
+      <div class="field" id="fDestWrap" hidden>
+        <label for="fDest" id="fDestLbl">Hacia</label>
+        <div class="cats cuentas" id="fDests" role="group" aria-labelledby="fDestLbl"></div>
+        <select id="fDest" hidden></select>
       </div>
       <div class="wipebox inv" id="fInvNote" hidden><p class="note">Este movimiento no tiene producto: cuenta como inversión del mes, pero la app no sabe cuánto rinde.</p><div class="actions"><button type="button" class="btn small" id="fAOp">Pasar a Inversiones con producto</button></div></div>
       <div class="two">
         <div class="field"><label for="fNota">Nota</label><input id="fNota" maxlength="80" placeholder="Opcional" autocomplete="off"></div>
         <div class="field"><label for="fFecha">Fecha</label><input id="fFecha" type="date"></div>
       </div>
+      <div class="repite" id="fRepWrap" hidden>
+        <label class="check"><input type="checkbox" id="fRep"> <span>Se repite</span></label>
+        <select id="fRepCada" aria-label="Cada cuánto se repite" hidden>
+          <option value="1">Cada mes</option>
+          <option value="2">Cada 2 meses</option>
+          <option value="3">Cada 3 meses</option>
+          <option value="6">Cada 6 meses</option>
+          <option value="12">Cada año</option>
+        </select>
+      </div>
+      <p class="note" id="fRepNota" hidden></p>
       <p class="note" id="fCerrado" hidden></p>
       <div class="actions" id="fDevRow" hidden>
         <button type="button" class="btn" id="fDevolver">Me han devuelto parte (Bizum)</button>
@@ -286,12 +305,6 @@
     </div>
     <div class="botonera">
       <p class="err" id="fErr" role="alert"></p>
-      <div class="teclado" id="fTeclado" role="group" aria-label="Teclado del importe">
-        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
-        <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
-        <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
-        <button type="button" data-k=",">,</button><button type="button" data-k="0">0</button><button type="button" data-k="borrar" aria-label="Borrar">⌫</button>
-      </div>
       <div class="actions">
         <button type="button" class="btn danger" id="fDel" hidden>Eliminar</button>
         <button type="button" class="btn" id="fCancel">Cancelar</button>
