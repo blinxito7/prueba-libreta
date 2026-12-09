@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libreta antes y después</title>
+<meta name="claude:search" content="Comparación lado a lado de una app de finanzas personales para iPhone antes y después de un rediseño. Cada pantalla aparece dos veces, la versión anterior a la izquierda y la nueva a la derecha, con una nota de lo que cambia. Parecido a un informe de cambios visual o a un antes y después de diseño de producto.">
+<style>
+/* VOICE work: informe de cambios para el dueño de la app, sobrio y exacto
+   IDEA la hoja de pruebas de un estudio de producto: pares de pantallas de iPhone sobre la mesa, con su nota al margen
+   PICTURE los pares de capturas a tamaño real de móvil, el de Apuntar el primero y el más grande
+   COLOUR los tokens de la propia Libreta: fondo #edf0ef, tinta #14201c, azul #2c47d4; noche #0e1412
+   TYPE la letra redondeada del sistema de la app para títulos + system-ui
+   LAYOUT título y cifras arriba; pares en dos columnas (antes | después) con la nota encima; en el móvil, igual pero más estrechos */
+:root{color-scheme:light dark;--bg:light-dark(#edf0ef,#0e1412);--surface:light-dark(#fff,#17201e);--sunk:light-dark(#e3e8e6,#1f2a27);--ink:light-dark(#14201c,#e5ece9);--muted:light-dark(#5b6964,#93a39d);--line:light-dark(#d3dbd8,#2a3633);--accent:light-dark(#2c47d4,#8297ff);--accent-ink:light-dark(#fff,#0a0f24);--accent-soft:light-dark(#e2e7fb,#232c52);--fd:ui-rounded,'SF Pro Rounded',system-ui,-apple-system,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+header{background:var(--accent);color:var(--accent-ink);padding-block:clamp(28px,4vw,52px) clamp(22px,3vw,36px)}
+h1{font-family:var(--fd);font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{font-size:17px;max-width:62ch;margin:0}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:24px}
+.cifra{background:color-mix(in srgb,var(--accent-ink) 12%,transparent);border-radius:14px;padding:12px 14px}
+.cifra b{display:block;font-family:var(--fd);font-size:clamp(24px,3.4vw,32px);line-height:1.1;white-space:nowrap}
+.cifra span{font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:12px;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:0 16px;height:44px;display:flex;align-items:center;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);outline:none}
+section{padding-block:clamp(26px,3.6vw,44px);border-bottom:1px solid var(--line)}
+h2{font-family:var(--fd);font-weight:800;font-size:clamp(24px,3vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+.nota{color:var(--muted);margin:0 0 18px;max-width:68ch}
+.nota b{color:var(--ink);font-weight:600}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,40px);align-items:start;max-width:860px}
+figure{margin:0}
+figcaption{font-size:14px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+figcaption i{width:10px;height:10px;border-radius:3px;background:var(--muted);flex:none}
+.despues figcaption i{background:var(--accent)}
+.marco{background:var(--surface);border:1px solid var(--line);border-radius:clamp(14px,3vw,30px);padding:clamp(4px,.8vw,8px);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.despues .marco{border-color:var(--accent)}
+.marco img{display:block;width:100%;height:auto;border-radius:clamp(10px,2.4vw,24px);background:var(--sunk)}
+ul.lista{margin:0;padding-left:1.2em;max-width:68ch}
+ul.lista li{margin-bottom:8px}
+details{max-width:860px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.largo .marco img{max-height:none}
+.pie{color:var(--muted);font-size:14px;padding-block:24px 40px}
+@media(max-width:600px){.nota{font-size:15px}figcaption{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Libreta: la misma app, ahora con forma de app</h1>
+    <p class="lead">Fase 3, tarea F3-00. Cambia cómo se navega y cómo se apunta, pero ninguna cifra: la lógica de dinero no se ha tocado y las pruebas anteriores pasan sin cambios. A la izquierda está la 2.0.6 publicada y a la derecha, la rama <code>fase-3</code>.</p>
+    <div class="cifras">
+      <div class="cifra"><b>380 → 240 px</b><span>de navegación arriba en el Mes</span></div>
+      <div class="cifra"><b>1 toque</b><span>para un importe que repites</span></div>
+      <div class="cifra"><b>0 cifras</b><span>distintas entre una versión y otra</span></div>
+      <div class="cifra"><b>315 pruebas</b><span>en verde (162 dominio, 149 interfaz, 4 e2e)</span></div>
+    </div>
+  </div>
+</header>
+<nav aria-label="Pantallas"><div class="wrap" id="indice"></div></nav>
+<main id="pares"></main>
+<section>
+  <div class="wrap">
+    <h2>Lo que las capturas no enseñan</h2>
+    <ul class="lista">
+      <li><b>El teclado del sistema.</b> En la 2.0.6, al apuntar en el iPhone sube el teclado numérico de iOS y tapa la mitad de abajo de la hoja, Guardar incluido. En la nueva no sube: el teclado es el de la propia hoja, y el del sistema solo aparece para la nota, el concepto nuevo y la fecha.</li>
+      <li><b>Cerrar arrastrando.</b> Todas las hojas se cierran arrastrándolas hacia abajo desde el asa o el título, pero solo si no has escrito nada en ellas. Si has escrito algo, apenas ceden y vuelven a su sitio.</li>
+      <li><b>Pestañas fijas.</b> Mes, Histórico, Sectores y Previsión se quedan arriba al desplazar, y puedes cambiar de pestaña sin volver al principio.</li>
+      <li><b>Al pulsar.</b> Los botones se hunden un poco y todo lo que se toca mide al menos 44 px.</li>
+    </ul>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <h2>Pendiente antes de publicarla</h2>
+    <ul class="lista">
+      <li><b>Probarla en un iPhone de verdad.</b> Las capturas y las pruebas usan Chromium simulando un iPhone, no Safari. El teclado propio, los <code>env(safe-area-inset-*)</code> y el arrastre dependen de WebKit.</li>
+      <li><b>No sirve una vista previa en <code>cdg-bx7.github.io</code>.</b> Mismo origen quiere decir mismo localStorage que tus datos reales. Para probarla hace falta otro origen, con datos sintéticos.</li>
+    </ul>
+  </div>
+</section>
+<div class="wrap pie">Capturas a 390 × 844 (tamaño de iPhone) con una libreta sintética de 1.800 movimientos inventados, sin ningún dato real. El reloj está fijado en el 15-10-2026 para que las dos versiones enseñen el mismo mes.</div>
+<script>
+{
+  const P = [
+    { id: 'apuntar', f: '08-apuntar', t: 'Apuntar', n: 'La hoja ocupa la pantalla, con <b>Guardar siempre a la vista</b> y un <b>teclado propio</b> que no tapa nada. Arriba tiene una <b>rejilla con los seis conceptos que más usas</b> (el que ya está elegido sale marcado) y, cuando un concepto tiene importes que repites, aparecen para ponerlos de un toque. El tipo ocupa una sola fila que se desliza.' },
+    { id: 'mes', f: '01-mes', t: 'Mes', n: 'El conmutador «Control de gastos / Inversiones» y la barra de Apuntar pasan a una <b>barra fija abajo</b>, con el botón de apuntar en medio. Arriba queda el nombre del apartado en grande, y el saldo sube a la primera pantalla.' },
+    { id: 'historico', f: '02-historico', t: 'Histórico', n: 'El contenido es el mismo. Cambia la estructura: la barra está abajo y las pestañas se quedan fijas al desplazar.' },
+    { id: 'sectores', f: '03-sectores', t: 'Sectores', n: 'El contenido es el mismo, y queda más a la vista porque la navegación ocupa menos.' },
+    { id: 'prevision', f: '04-prevision', t: 'Previsión', n: 'El contenido es el mismo.' },
+    { id: 'inversiones', f: '05-inversiones', t: 'Inversiones', n: 'En la barra de abajo, «Inversiones» se marca en el color del apartado, y el botón del medio apunta una operación.' },
+    { id: 'productos', f: '06-productos', t: 'Productos', n: 'El contenido es el mismo.' },
+    { id: 'operaciones', f: '07-operaciones', t: 'Operaciones', n: 'El contenido es el mismo.' },
+    { id: 'ajustes', f: '09-ajustes', t: 'Ajustes', n: 'La hoja es la misma, pero ahora <b>se cierra arrastrándola hacia abajo</b> (solo si no has cambiado nada). El asa se agarra con el dedo en una zona de 120 × 28 px.' },
+  ];
+  const fig = (cl, et, f, t) =>
+    `<figure class="${cl}"><figcaption><i></i>${et}</figcaption><div class="marco"><img src="img/${cl}-${f}.png" width="780" height="1688" loading="lazy" alt="${t}, ${et.toLowerCase()}"></div></figure>`;
+  document.getElementById('indice').innerHTML = P.map((p) => `<a href="#${p.id}">${p.t}</a>`).join('') + '<a href="#completa">Mes entero</a>';
+  document.getElementById('pares').innerHTML =
+    P.map(
+      (p) =>
+        `<section id="${p.id}"><div class="wrap"><h2>${p.t}</h2><p class="nota">${p.n}</p><div class="par">${fig('antes', 'Antes · 2.0.6', p.f, p.t)}${fig('despues', 'Después · fase 3', p.f, p.t)}</div></div></section>`,
+    ).join('') +
+    `<section id="completa"><div class="wrap"><h2>El Mes entero, de arriba abajo</h2><p class="nota">La página completa, para ver qué queda en la primera pantalla y que nada se esconda bajo la barra de abajo.</p><details><summary>Ver las dos páginas completas</summary><div class="par largo">${fig('antes', 'Antes · 2.0.6', '01-mes-completa', 'Mes entero').replace(' width="780" height="1688"', '')}${fig('despues', 'Después · fase 3', '01-mes-completa', 'Mes entero').replace(' width="780" height="1688"', '')}</div></details></div></section>`;
+  document.querySelectorAll('.par img').forEach((im, i) => {
+    if (i < 2) im.loading = 'eager';
+  });
+}
+</script>
+</body>
