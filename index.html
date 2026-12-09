@@ -1,117 +1,587 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Libreta antes y después</title>
-<meta name="claude:search" content="Comparación lado a lado de una app de finanzas personales para iPhone antes y después de un rediseño. Cada pantalla aparece dos veces, la versión anterior a la izquierda y la nueva a la derecha, con una nota de lo que cambia. Parecido a un informe de cambios visual o a un antes y después de diseño de producto.">
-<style>
-/* VOICE work: informe de cambios para el dueño de la app, sobrio y exacto
-   IDEA la hoja de pruebas de un estudio de producto: pares de pantallas de iPhone sobre la mesa, con su nota al margen
-   PICTURE los pares de capturas a tamaño real de móvil, el de Apuntar el primero y el más grande
-   COLOUR los tokens de la propia Libreta: fondo #edf0ef, tinta #14201c, azul #2c47d4; noche #0e1412
-   TYPE la letra redondeada del sistema de la app para títulos + system-ui
-   LAYOUT título y cifras arriba; pares en dos columnas (antes | después) con la nota encima; en el móvil, igual pero más estrechos */
-:root{color-scheme:light dark;--bg:light-dark(#edf0ef,#0e1412);--surface:light-dark(#fff,#17201e);--sunk:light-dark(#e3e8e6,#1f2a27);--ink:light-dark(#14201c,#e5ece9);--muted:light-dark(#5b6964,#93a39d);--line:light-dark(#d3dbd8,#2a3633);--accent:light-dark(#2c47d4,#8297ff);--accent-ink:light-dark(#fff,#0a0f24);--accent-soft:light-dark(#e2e7fb,#232c52);--fd:ui-rounded,'SF Pro Rounded',system-ui,-apple-system,sans-serif}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip}
-.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
-header{background:var(--accent);color:var(--accent-ink);padding-block:clamp(28px,4vw,52px) clamp(22px,3vw,36px)}
-h1{font-family:var(--fd);font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
-.lead{font-size:17px;max-width:62ch;margin:0}
-.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:24px}
-.cifra{background:color-mix(in srgb,var(--accent-ink) 12%,transparent);border-radius:14px;padding:12px 14px}
-.cifra b{display:block;font-family:var(--fd);font-size:clamp(24px,3.4vw,32px);line-height:1.1;white-space:nowrap}
-.cifra span{font-size:14px}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:12px;scrollbar-width:none}
-nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:0 16px;height:44px;display:flex;align-items:center;font-weight:600;font-size:15px}
-nav a:hover,nav a:focus-visible{border-color:var(--accent);outline:none}
-section{padding-block:clamp(26px,3.6vw,44px);border-bottom:1px solid var(--line)}
-h2{font-family:var(--fd);font-weight:800;font-size:clamp(24px,3vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
-.nota{color:var(--muted);margin:0 0 18px;max-width:68ch}
-.nota b{color:var(--ink);font-weight:600}
-.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,40px);align-items:start;max-width:860px}
-figure{margin:0}
-figcaption{font-size:14px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
-figcaption i{width:10px;height:10px;border-radius:3px;background:var(--muted);flex:none}
-.despues figcaption i{background:var(--accent)}
-.marco{background:var(--surface);border:1px solid var(--line);border-radius:clamp(14px,3vw,30px);padding:clamp(4px,.8vw,8px);box-shadow:0 1px 2px rgba(0,0,0,.06)}
-.despues .marco{border-color:var(--accent)}
-.marco img{display:block;width:100%;height:auto;border-radius:clamp(10px,2.4vw,24px);background:var(--sunk)}
-ul.lista{margin:0;padding-left:1.2em;max-width:68ch}
-ul.lista li{margin-bottom:8px}
-details{max-width:860px}
-summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-.largo .marco img{max-height:none}
-.pie{color:var(--muted);font-size:14px;padding-block:24px 40px}
-@media(max-width:600px){.nota{font-size:15px}figcaption{font-size:13px}}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Libreta</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Libreta">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EDF0EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1412" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="icon" href="./icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+  <script type="module" crossorigin src="./app.js"></script>
+  <link rel="stylesheet" crossorigin href="./app.css">
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <h1>Libreta: la misma app, ahora con forma de app</h1>
-    <p class="lead">Fase 3, tarea F3-00. Cambia cómo se navega y cómo se apunta, pero ninguna cifra: la lógica de dinero no se ha tocado y las pruebas anteriores pasan sin cambios. A la izquierda está la 2.0.6 publicada y a la derecha, la rama <code>fase-3</code>.</p>
-    <div class="cifras">
-      <div class="cifra"><b>380 → 240 px</b><span>de navegación arriba en el Mes</span></div>
-      <div class="cifra"><b>1 toque</b><span>para un importe que repites</span></div>
-      <div class="cifra"><b>0 cifras</b><span>distintas entre una versión y otra</span></div>
-      <div class="cifra"><b>315 pruebas</b><span>en verde (162 dominio, 149 interfaz, 4 e2e)</span></div>
+<main class="app">
+  <header class="top">
+    <h1 class="brand" id="brandTitulo">Gastos</h1>
+    <button class="iconbtn" id="btnAjustes" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <nav class="tabs four" id="tabsG" role="tablist" aria-label="Control de gastos">
+    <button class="tab" role="tab" id="tab-mes" aria-controls="p-mes" data-tab="mes" aria-selected="true">Mes</button>
+    <button class="tab" role="tab" id="tab-historico" aria-controls="p-historico" data-tab="historico" aria-selected="false">Histórico</button>
+    <button class="tab" role="tab" id="tab-sectores" aria-controls="p-sectores" data-tab="sectores" aria-selected="false">Sectores</button>
+    <button class="tab" role="tab" id="tab-prevision" aria-controls="p-prevision" data-tab="prevision" aria-selected="false">Previsión</button>
+  </nav>
+  <nav class="tabs four" id="tabsI" role="tablist" aria-label="Inversiones" hidden>
+    <button class="tab" role="tab" id="tab-resumen" aria-controls="p-resumen" data-tab="resumen" aria-selected="false">Resumen</button>
+    <button class="tab" role="tab" id="tab-productos" aria-controls="p-productos" data-tab="productos" aria-selected="false">Productos</button>
+    <button class="tab" role="tab" id="tab-operaciones" aria-controls="p-operaciones" data-tab="operaciones" aria-selected="false">Historial</button>
+    <button class="tab" role="tab" id="tab-iprev" aria-controls="p-iprev" data-tab="iprev" aria-selected="false">Previsión</button>
+  </nav>
+
+  <!-- MES -->
+  <section class="panel" id="p-mes" role="tabpanel" aria-labelledby="tab-mes">
+    <div class="card aviso" id="avisoCopia" hidden></div>
+    <!-- F3-03: recurrentes que ya han llegado y faltan por confirmar -->
+    <div class="card" id="pendRec" hidden></div>
+    <div class="card saldo">
+      <div>
+        <div class="eyebrow">Saldo de tus cuentas</div>
+        <div class="hero" id="saldo">0,00 €</div>
+      </div>
+      <div class="acclist" id="accList"></div>
+      <div class="sub" id="saldoSub"></div>
     </div>
-  </div>
-</header>
-<nav aria-label="Pantallas"><div class="wrap" id="indice"></div></nav>
-<main id="pares"></main>
-<section>
-  <div class="wrap">
-    <h2>Lo que las capturas no enseñan</h2>
-    <ul class="lista">
-      <li><b>El teclado del sistema.</b> En la 2.0.6, al apuntar en el iPhone sube el teclado numérico de iOS y tapa la mitad de abajo de la hoja, Guardar incluido. En la nueva no sube: el teclado es el de la propia hoja, y el del sistema solo aparece para la nota, el concepto nuevo y la fecha.</li>
-      <li><b>Cerrar arrastrando.</b> Todas las hojas se cierran arrastrándolas hacia abajo desde el asa o el título, pero solo si no has escrito nada en ellas. Si has escrito algo, apenas ceden y vuelven a su sitio.</li>
-      <li><b>Pestañas fijas.</b> Mes, Histórico, Sectores y Previsión se quedan arriba al desplazar, y puedes cambiar de pestaña sin volver al principio.</li>
-      <li><b>Al pulsar.</b> Los botones se hunden un poco y todo lo que se toca mide al menos 44 px.</li>
-    </ul>
-  </div>
-</section>
-<section>
-  <div class="wrap">
-    <h2>Pendiente antes de publicarla</h2>
-    <ul class="lista">
-      <li><b>Probarla en un iPhone de verdad.</b> Las capturas y las pruebas usan Chromium simulando un iPhone, no Safari. El teclado propio, los <code>env(safe-area-inset-*)</code> y el arrastre dependen de WebKit.</li>
-      <li><b>No sirve una vista previa en <code>cdg-bx7.github.io</code>.</b> Mismo origen quiere decir mismo localStorage que tus datos reales. Para probarla hace falta otro origen, con datos sintéticos.</li>
-    </ul>
-  </div>
-</section>
-<div class="wrap pie">Capturas a 390 × 844 (tamaño de iPhone) con una libreta sintética de 1.800 movimientos inventados, sin ningún dato real. El reloj está fijado en el 15-10-2026 para que las dos versiones enseñen el mismo mes.</div>
-<script>
-{
-  const P = [
-    { id: 'apuntar', f: '08-apuntar', t: 'Apuntar', n: 'La hoja ocupa la pantalla, con <b>Guardar siempre a la vista</b> y un <b>teclado propio</b> que no tapa nada. Arriba tiene una <b>rejilla con los seis conceptos que más usas</b> (el que ya está elegido sale marcado) y, cuando un concepto tiene importes que repites, aparecen para ponerlos de un toque. El tipo ocupa una sola fila que se desliza.' },
-    { id: 'mes', f: '01-mes', t: 'Mes', n: 'El conmutador «Control de gastos / Inversiones» y la barra de Apuntar pasan a una <b>barra fija abajo</b>, con el botón de apuntar en medio. Arriba queda el nombre del apartado en grande, y el saldo sube a la primera pantalla.' },
-    { id: 'historico', f: '02-historico', t: 'Histórico', n: 'El contenido es el mismo. Cambia la estructura: la barra está abajo y las pestañas se quedan fijas al desplazar.' },
-    { id: 'sectores', f: '03-sectores', t: 'Sectores', n: 'El contenido es el mismo, y queda más a la vista porque la navegación ocupa menos.' },
-    { id: 'prevision', f: '04-prevision', t: 'Previsión', n: 'El contenido es el mismo.' },
-    { id: 'inversiones', f: '05-inversiones', t: 'Inversiones', n: 'En la barra de abajo, «Inversiones» se marca en el color del apartado, y el botón del medio apunta una operación.' },
-    { id: 'productos', f: '06-productos', t: 'Productos', n: 'El contenido es el mismo.' },
-    { id: 'operaciones', f: '07-operaciones', t: 'Operaciones', n: 'El contenido es el mismo.' },
-    { id: 'ajustes', f: '09-ajustes', t: 'Ajustes', n: 'La hoja es la misma, pero ahora <b>se cierra arrastrándola hacia abajo</b> (solo si no has cambiado nada). El asa se agarra con el dedo en una zona de 120 × 28 px.' },
-  ];
-  const fig = (cl, et, f, t) =>
-    `<figure class="${cl}"><figcaption><i></i>${et}</figcaption><div class="marco"><img src="img/${cl}-${f}.png" width="780" height="1688" loading="lazy" alt="${t}, ${et.toLowerCase()}"></div></figure>`;
-  document.getElementById('indice').innerHTML = P.map((p) => `<a href="#${p.id}">${p.t}</a>`).join('') + '<a href="#completa">Mes entero</a>';
-  document.getElementById('pares').innerHTML =
-    P.map(
-      (p) =>
-        `<section id="${p.id}"><div class="wrap"><h2>${p.t}</h2><p class="nota">${p.n}</p><div class="par">${fig('antes', 'Antes · 2.0.6', p.f, p.t)}${fig('despues', 'Después · fase 3', p.f, p.t)}</div></div></section>`,
-    ).join('') +
-    `<section id="completa"><div class="wrap"><h2>El Mes entero, de arriba abajo</h2><p class="nota">La página completa, para ver qué queda en la primera pantalla y que nada se esconda bajo la barra de abajo.</p><details><summary>Ver las dos páginas completas</summary><div class="par largo">${fig('antes', 'Antes · 2.0.6', '01-mes-completa', 'Mes entero').replace(' width="780" height="1688"', '')}${fig('despues', 'Después · fase 3', '01-mes-completa', 'Mes entero').replace(' width="780" height="1688"', '')}</div></details></div></section>`;
-  document.querySelectorAll('.par img').forEach((im, i) => {
-    if (i < 2) im.loading = 'eager';
-  });
-}
-</script>
+
+    <div class="card">
+      <div class="monthnav">
+        <button class="iconbtn" id="prevMes" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <span class="monthpick"><span class="monthname" id="mesNombre">—</span><input type="month" id="mesPick" aria-label="Elegir mes"></span>
+        <button class="iconbtn" id="nextMes" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+      <div class="quad" id="quad"></div>
+      <div id="budgetBox" class="budgetbox"></div>
+      <div class="cierrebar" id="cierreBar"></div>
+    </div>
+
+    <div class="card" id="colchon"></div>
+
+    <div class="sec">
+      <h2>Movimientos <small id="nMov"></small></h2>
+      <div class="filtro" id="filtro" hidden></div>
+      <div class="days" id="days"></div>
+    </div>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section class="panel" id="p-historico" role="tabpanel" aria-labelledby="tab-historico" hidden>
+    <div class="seg" id="hPer"></div>
+    <div class="kpis" id="hKpis"></div>
+    <div class="card">
+      <div class="eyebrow">Ahorro e inversión por mes</div>
+      <div class="chart" id="hChart"></div>
+      <div class="legend-line"><span><i class="sq c-ok"></i>Ahorro</span><span><i class="sq c-inv"></i>Invertido</span><span><i class="sq c-over"></i>Mes en negativo</span></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Mes a mes · en euros · toca un mes para verlo y editarlo</div>
+      <div class="twrap"><table class="t" id="hTabla"></table></div>
+    </div>
+    <div class="card" id="hAnual"></div>
+    <div class="card">
+      <div class="eyebrow">Año a año · en euros</div>
+      <div class="twrap"><table class="t" id="hAnios"></table></div>
+    </div>
+  </section>
+
+  <!-- SECTORES -->
+  <section class="panel" id="p-sectores" role="tabpanel" aria-labelledby="tab-sectores" hidden>
+    <div class="toggle three" id="pieTipo">
+      <button type="button" data-v="gasto" aria-pressed="true">Gastos</button>
+      <button type="button" data-v="ingreso" aria-pressed="false">Ingresos</button>
+      <button type="button" data-v="inversion" aria-pressed="false">Inversión</button>
+    </div>
+    <div class="seg" id="piePeriodo"></div>
+    <div class="card">
+      <div class="pie-wrap" id="pieWrap"></div>
+      <div class="legend" id="pieLegend"></div>
+    </div>
+  </section>
+
+  <!-- PREVISIÓN -->
+  <section class="panel" id="p-prevision" role="tabpanel" aria-labelledby="tab-prevision" hidden>
+    <div class="card">
+      <div>
+        <div class="eyebrow">Ahorro previsto en 12 meses</div>
+        <div class="hero" id="fcHero">—</div>
+      </div>
+      <div class="sub" id="fcSub"></div>
+      <div class="chart" id="fcChart"></div>
+      <div class="legend-line" id="fcLegend"><span><i></i>Saldo real de tus cuentas</span><span><i class="proj"></i>Saldo previsto</span><span id="fcBandLbl"><i class="band"></i>Rango probable</span></div>
+    </div>
+    <div class="card">
+      <div class="twrap"><table class="t narrow" id="fcTable"></table></div>
+    </div>
+    <!-- F3-03: la previsión mes a mes, con pagas extra y recibos en su mes -->
+    <div class="card">
+      <div class="eyebrow">Próximos 12 meses</div>
+      <div class="twrap"><table class="t narrow" id="fcDoce"></table></div>
+      <p class="note" id="fcDoceNota"></p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Recurrentes y pagos planificados</div>
+      <div class="crows" id="recLista"></div>
+      <div><button type="button" class="btn small" id="recAdd">Añadir recurrente</button></div>
+      <p class="note">Nómina, alquiler, recibos, suscripciones y pagas extra. Cuando llega su día, el Mes te pide confirmarlo con un toque, y la previsión los pone en su mes: una paga extra en junio y diciembre, un seguro anual en el mes en que se paga.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">KPIs de la previsión</div>
+      <div class="kpis" id="fcKpis"></div>
+      <p class="note">Cada cifra es la media de los meses que aparecen más abajo. Escribe otra si sabes que va a cambiar, como una subida de sueldo o un préstamo que terminas. Deja el campo vacío para volver a la media.</p>
+      <b class="rotulo">Ingresos al mes</b>
+      <div class="crows" id="fcIng"></div>
+      <b class="rotulo">Gastos al mes</b>
+      <div class="crows" id="fcGas"></div>
+      <b class="rotulo">Lo que inviertes al mes</b>
+      <div class="crows"><div class="crow"><span class="n"><b><i class="dot diamond c-inv"></i><span>Inversión</span></b><small id="fcInvMedia"></small></span><input id="fcInv" inputmode="decimal" autocomplete="off" aria-label="Inversión prevista al mes"></div></div>
+      <div class="two eq">
+        <div class="field"><label for="fcSubI">Subida ingresos %/año</label><input id="fcSubI" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+        <div class="field"><label for="fcSubG">Subida gastos %/año</label><input id="fcSubG" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      </div>
+      <p class="fc-note" id="fcBase"></p>
+      <div><button type="button" class="linkbtn" id="fcReset">Volver a la media histórica</button></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Meses con apuntes que se han tenido en cuenta</div>
+      <div class="seg" id="fcPer"></div>
+      <div class="twrap"><table class="t narrow fcmeses" id="fcMeses"></table></div>
+      <p class="note">Desmarca los meses atípicos, como uno con paga extra o una avería grande, para que no tuerzan la media.</p>
+    </div>
+  </section>
+
+  <!-- INVERSIONES: RESUMEN -->
+  <section class="panel" id="p-resumen" role="tabpanel" aria-labelledby="tab-resumen" hidden>
+    <div class="card saldo">
+      <div>
+        <div class="eyebrow">Patrimonio neto</div>
+        <div class="hero" id="patHero">0,00 €</div>
+      </div>
+      <div class="sub" id="patSub"></div>
+    </div>
+    <div id="invBody" class="panel"></div>
+  </section>
+
+  <!-- INVERSIONES: PRODUCTOS -->
+  <section class="panel" id="p-productos" role="tabpanel" aria-labelledby="tab-productos" hidden>
+    <div class="sec">
+      <h2>Tus productos <small id="nProd"></small></h2>
+      <div class="prods" id="prodList"></div>
+      <div><button type="button" class="btn small" data-act="addprod">Añadir producto</button></div>
+      <p class="note" id="precioNota"></p>
+    </div>
+  </section>
+
+  <!-- INVERSIONES: PREVISIÓN -->
+  <section class="panel" id="p-iprev" role="tabpanel" aria-labelledby="tab-iprev" hidden>
+    <div class="card">
+      <div>
+        <div class="eyebrow">Inversiones previstas en 12 meses</div>
+        <div class="hero" id="ipHero">—</div>
+      </div>
+      <div class="sub" id="ipSub"></div>
+      <div class="chart" id="ipChart"></div>
+      <div class="legend-line"><span><i class="sq c-inv"></i>Fondos, ETF, acciones y otros</span><span><i class="sq c3"></i>Inmuebles</span><span><i class="sq c-muted tenue"></i>Zona clara: previsto</span></div>
+    </div>
+    <div class="card">
+      <div class="twrap"><table class="t narrow" id="ipTabla"></table></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Supuestos de la previsión</div>
+      <b class="rotulo">Fondos, ETF, acciones y otros</b>
+      <div id="ipRent" class="panel g8"></div>
+      <div class="two eq">
+        <div class="field"><label for="ipAA">Aportas / mes</label><input id="ipAA" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="ipRA">Rentabilidad %/año</label><input id="ipRA" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <b class="rotulo">Inmuebles</b>
+      <div class="assump">
+        <div class="field"><label for="ipAI">Pagas / mes</label><input id="ipAI" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="ipMI">Nº de meses</label><input id="ipMI" inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label for="ipRI">Sube %/año</label><input id="ipRI" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <p class="fc-note" id="ipBase"></p>
+      <div><button type="button" class="linkbtn" id="ipReset">Volver a los valores de tu historial</button></div>
+    </div>
+  </section>
+
+  <!-- INVERSIONES: OPERACIONES -->
+  <section class="panel" id="p-operaciones" role="tabpanel" aria-labelledby="tab-operaciones" hidden>
+    <div class="card" id="realizadas"></div>
+    <div class="sec">
+      <h2>Operaciones <small id="nOps"></small></h2>
+      <div class="days" id="opList"></div>
+    </div>
+  </section>
+
+  <p class="status" id="status">Abriendo la libreta…</p>
+</main>
+
+<!-- F3-00: barra de la app, fija abajo: los dos apartados y, en medio, apuntar -->
+<nav class="secsw" aria-label="Apartados">
+  <button class="secbtn" type="button" data-sec="gastos" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg><span>Gastos</span></button>
+  <button class="addbtn" type="button" id="btnAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="vh" id="btnAddLbl">Apuntar</span></button>
+  <button class="secbtn" type="button" data-sec="inversiones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M5 15l4-4 3 3 6-7"/><path d="M14 7h4v4"/></svg><span>Inversiones</span></button>
+</nav>
+
+<!-- hoja: movimiento -->
+<dialog class="scrim" id="sheetMov" aria-labelledby="tMov">
+  <!-- F3-00: «Apuntar» a pantalla completa en el móvil: tipo, importe grande, conceptos habituales y, abajo,
+       teclado propio (solo con pantalla táctil) y Guardar siempre a la vista -->
+  <form class="sheet full" id="formMov" aria-labelledby="tMov" novalidate>
+    <div class="grip"></div>
+    <div class="cuerpo">
+      <h3 id="tMov">Nuevo movimiento</h3>
+      <div class="toggle scroll" id="fTipo">
+        <button type="button" data-v="gasto" aria-pressed="true">Gasto</button>
+        <button type="button" data-v="ingreso" aria-pressed="false">Ingreso</button>
+        <button type="button" data-v="aportacion" aria-pressed="false">Inversión</button>
+        <button type="button" data-v="devolucion" aria-pressed="false">Me devuelven</button>
+        <button type="button" data-v="traspaso" aria-pressed="false">Traspaso</button>
+      </div>
+      <div class="amountbox" id="fBox">
+        <input id="fImporte" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Importe">
+        <span class="cur" id="fCur">€</span>
+      </div>
+      <div class="rapidos" id="fRapidos" role="group" aria-label="Importes habituales" hidden></div>
+      <div class="field" id="fRefWrap" hidden>
+        <label for="fRef">¿Qué gasto te devuelven?</label>
+        <select id="fRef"></select>
+      </div>
+      <p class="note" id="fRefInfo" hidden></p>
+      <div class="cats" id="fCats" role="group" aria-label="Conceptos habituales"></div>
+      <div class="field" id="fCatWrap">
+        <label for="fCat" id="fCatLbl">Concepto</label>
+        <select id="fCat"></select>
+      </div>
+      <div class="field" id="fNewWrap" hidden>
+        <label for="fNew">Nombre del concepto nuevo</label>
+        <input id="fNew" maxlength="40" autocomplete="off" placeholder="Ej. Gimnasio">
+      </div>
+      <div class="two eq">
+        <div class="field"><label for="fCuenta" id="fCuentaLbl">Pagado desde</label><select id="fCuenta"></select></div>
+        <div class="field" id="fDestWrap" hidden><label for="fDest">Hacia</label><select id="fDest"></select></div>
+      </div>
+      <div class="wipebox inv" id="fInvNote" hidden><p class="note">Este movimiento no tiene producto: cuenta como inversión del mes, pero la app no sabe cuánto rinde.</p><div class="actions"><button type="button" class="btn small" id="fAOp">Pasar a Inversiones con producto</button></div></div>
+      <div class="two">
+        <div class="field"><label for="fNota">Nota</label><input id="fNota" maxlength="80" placeholder="Opcional" autocomplete="off"></div>
+        <div class="field"><label for="fFecha">Fecha</label><input id="fFecha" type="date"></div>
+      </div>
+      <p class="note" id="fCerrado" hidden></p>
+      <div class="actions" id="fDevRow" hidden>
+        <button type="button" class="btn" id="fDevolver">Me han devuelto parte (Bizum)</button>
+      </div>
+      <div class="actions" id="fRecRow" hidden>
+        <button type="button" class="btn" id="fHacerRec">Repetirlo cada mes</button>
+      </div>
+    </div>
+    <div class="botonera">
+      <p class="err" id="fErr" role="alert"></p>
+      <div class="teclado" id="fTeclado" role="group" aria-label="Teclado del importe">
+        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+        <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+        <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+        <button type="button" data-k=",">,</button><button type="button" data-k="0">0</button><button type="button" data-k="borrar" aria-label="Borrar">⌫</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn danger" id="fDel" hidden>Eliminar</button>
+        <button type="button" class="btn" id="fCancel">Cancelar</button>
+        <button type="submit" class="btn primary" id="fSave">Guardar</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<!-- F3-03: alta y edición de un recurrente -->
+<dialog class="scrim" id="sheetRec" aria-labelledby="tRec">
+  <form class="sheet" id="formRec" aria-labelledby="tRec" novalidate>
+    <div class="grip"></div>
+    <h3 id="tRec">Nuevo recurrente</h3>
+    <div class="toggle" id="rTipo">
+      <button type="button" data-v="gasto" aria-pressed="true">Gasto</button>
+      <button type="button" data-v="ingreso" aria-pressed="false">Ingreso</button>
+    </div>
+    <div class="field"><label for="rNombre">Nombre</label><input id="rNombre" maxlength="60" autocomplete="off" placeholder="Ej. Alquiler, Netflix, Paga extra"></div>
+    <div class="amountbox" id="rBox">
+      <input id="rImporte" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Importe">
+      <span class="cur" id="rCur">€</span>
+    </div>
+    <div class="two eq">
+      <div class="field"><label for="rCat">Concepto</label><select id="rCat"></select></div>
+      <div class="field"><label for="rCuenta" id="rCuentaLbl">Cuenta</label><select id="rCuenta"></select></div>
+    </div>
+    <div class="two eq">
+      <div class="field"><label for="rCada">Cada</label><select id="rCada"><option value="1">Mes</option><option value="2">2 meses</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">Año</option></select></div>
+      <div class="field"><label for="rDia">Día del mes</label><input id="rDia" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="1"></div>
+    </div>
+    <div class="two eq">
+      <div class="field"><label for="rDesde">Primera vez</label><input id="rDesde" type="month"></div>
+      <div class="field"><label for="rHasta">Última vez</label><input id="rHasta" type="month" aria-describedby="rHastaAyuda"></div>
+    </div>
+    <p class="note" id="rHastaAyuda">Deja «Última vez» vacío si no tiene fin.</p>
+    <label class="check"><input type="checkbox" id="rPausado"> <span>En pausa: no pide confirmarlo ni cuenta en la previsión</span></label>
+    <p class="note" id="rResumen"></p>
+    <p class="err" id="rErr" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn danger" id="rDel" hidden>Eliminar</button>
+      <button type="button" class="btn" id="rCancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="rSave">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- hoja: cierre de mes -->
+<dialog class="scrim" id="sheetCierre" aria-labelledby="tCierre">
+  <form class="sheet" id="formCierre" aria-labelledby="tCierre" novalidate>
+    <div class="grip"></div>
+    <h3 id="tCierre">Cierre del mes</h3>
+    <p class="note">Escribe el total del mes de cada concepto, como en tu Numbers. Los gastos van en positivo. En los tickets, positivo es lo que te cargan y negativo lo que gastas. Lo que ya apuntaste suelto cuenta dentro del total.</p>
+    <div class="crows" id="cRows"></div>
+    <div class="csum" id="cSum"></div>
+    <h4>Saldos reales a fin de mes</h4>
+    <p class="note">Copia el saldo que te da cada banco a fin de mes. Si no coincide con la app, falta algo por apuntar.</p>
+    <div class="crows" id="cSaldos"></div>
+    <p class="note" id="cDiffNote"></p>
+    <label class="check"><input type="checkbox" id="cCuadrar" checked> <span>Registrar las diferencias como ajustes de saldo, para que la app cuadre con el banco</span></label>
+    <div id="cValWrap">
+      <h4>Valor de tus inversiones a fin de mes</h4>
+      <p class="note">Copia el valor de cada posición que te da el bróker (participaciones por precio). Se guarda con fecha del último día del mes.</p>
+      <div class="crows" id="cValores"></div>
+      <p class="note warn" id="cValNota"></p>
+    </div>
+    <p class="err" id="cErr" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn" id="cCancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="cSave">Guardar cierre</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- hoja: ajustes -->
+<dialog class="scrim" id="sheetAjustes" aria-labelledby="tAj">
+  <form class="sheet" id="formAjustes" aria-labelledby="tAj" novalidate>
+    <div class="grip"></div>
+    <h3 id="tAj">Ajustes</h3>
+    <div class="two eq">
+      <div class="field"><label for="aIng">Lo que ganas al mes</label><input id="aIng" inputmode="decimal" placeholder="Ej. 1.800" autocomplete="off"></div>
+      <div class="field"><label for="aPres">Límite de gasto al mes</label><input id="aPres" inputmode="decimal" placeholder="Ej. 1.300" autocomplete="off"></div>
+    </div>
+    <div class="field"><label for="aMon">Moneda</label>
+      <select id="aMon">
+        <option value="EUR">Euro (€)</option><option value="USD">Dólar (US$)</option><option value="GBP">Libra (£)</option>
+        <option value="MXN">Peso mexicano</option><option value="ARS">Peso argentino</option><option value="COP">Peso colombiano</option>
+        <option value="CLP">Peso chileno</option><option value="PEN">Sol peruano</option>
+      </select>
+    </div>
+
+    <h4>Cuentas</h4>
+    <p class="note">El saldo inicial es lo que tenía cada cuenta antes del primer movimiento que apuntes o importes. Si no lo sabes, deja 0 y cuadra el último mes en el cierre.</p>
+    <div class="catlist" id="aCuentas"></div>
+    <div class="addcat"><input id="aNewCuenta" maxlength="30" placeholder="Nueva cuenta" aria-label="Nueva cuenta"><button type="button" data-addcuenta="1">Añadir</button></div>
+    <div class="field"><label for="aPrincipal">Cuenta de los movimientos sin cuenta</label><select id="aPrincipal"></select></div>
+
+    <h4>Conceptos de gasto</h4>
+    <p class="note">Cada concepto lleva la cuenta en la que suele ir. Es la que se usa en el cierre de mes.</p>
+    <div class="catlist" id="aCatsGasto"></div>
+    <div class="addcat"><input id="aNewGasto" maxlength="40" placeholder="Nuevo concepto de gasto" aria-label="Nuevo concepto de gasto"><button type="button" data-add="gasto">Añadir</button></div>
+    <h4>Conceptos de ingreso</h4>
+    <div class="catlist" id="aCatsIngreso"></div>
+    <div class="addcat"><input id="aNewIngreso" maxlength="40" placeholder="Nuevo concepto de ingreso" aria-label="Nuevo concepto de ingreso"><button type="button" data-add="ingreso">Añadir</button></div>
+    <h4>Conceptos de inversión</h4>
+    <div class="catlist" id="aCatsInversion"></div>
+    <div class="addcat"><input id="aNewInversion" maxlength="40" placeholder="Nuevo concepto de inversión" aria-label="Nuevo concepto de inversión"><button type="button" data-add="inversion">Añadir</button></div>
+    <p class="note">Si quitas un concepto o una cuenta, deja de salir en los desplegables; lo ya apuntado lo conserva.</p>
+
+    <h4>Protección</h4>
+    <p class="note" id="aProt"></p>
+    <div class="actions" id="aProtRow"></div>
+
+    <h4>Importar tu histórico</h4>
+    <p class="note">Exporta tu Numbers a Excel o CSV: una fila por concepto y una columna por mes, como en tu plantilla. Cada mes importado se guarda como su cierre; si importas el mismo mes otra vez, se sustituye.</p>
+    <div class="actions">
+      <button type="button" class="btn" id="aImportBtn">Importar desde Numbers</button>
+      <input type="file" id="aImport" accept=".xlsx,.csv,text/csv" hidden>
+    </div>
+    <p class="note" id="aImportMsg" hidden></p>
+    <div class="actions" id="aImportRow" hidden>
+      <button type="button" class="btn" id="aImportNo">Cancelar</button>
+      <button type="button" class="btn primary" id="aImportYes">Importar</button>
+    </div>
+
+    <h4>Cambiar de móvil</h4>
+    <ol class="pasos" id="aGuiaMovil">
+      <li>En el móvil antiguo: «Copia de seguridad» (abajo, en Tus datos), con una contraseña que recuerdes. Guárdala en iCloud Drive o pásala a tu ordenador.</li>
+      <li>En el nuevo: abre <b id="aUrl"></b> en Safari, toca Compartir → «Añadir a pantalla de inicio» y entra siempre desde ese icono.</li>
+      <li>Crea la contraseña de la app.</li>
+      <li>Si dudas de qué copia es, Ajustes → «Comprobar una copia»: enseña su fecha, sus cifras y sus cuentas y conceptos sin restaurar nada.</li>
+      <li>Ajustes → «Restaurar una copia», elige el archivo y escribe su contraseña. La app comprueba que movimientos, saldos, inversiones y los nombres de cuentas y conceptos coinciden con la copia.</li>
+      <li>Activa Face ID en Ajustes → Protección.</li>
+      <li>Cuando todo cuadre, haz una copia nueva desde el móvil nuevo y borra la libreta del antiguo («Borrar todos mis datos»).</li>
+    </ol>
+
+    <h4>Versión de la app</h4>
+    <p class="note" id="aVersion"></p>
+    <div class="actions" id="aVersionRow" hidden><button type="button" class="btn primary" id="aActualizar">Actualizar</button></div>
+    <div class="actions"><button type="button" class="btn" id="aMedir">Medir la velocidad</button></div>
+    <p class="note" id="aMedirRes" role="status" hidden></p>
+
+    <h4>Tus datos</h4>
+    <p class="note" id="aStore"></p>
+    <p class="note" id="aEspacio" role="status"></p>
+    <div class="actions" id="aExportRow" hidden>
+      <button type="button" class="btn" id="aBackup">Copia de seguridad</button>
+      <button type="button" class="btn" id="aExport">Exportar a CSV</button>
+    </div>
+    <p class="note warn" id="aExportAviso" role="status" hidden>El CSV sale <b>sin cifrar</b>: cualquiera que tenga el archivo podrá leer tus movimientos. Para guardar tus datos usa «Copia de seguridad». Toca otra vez «Exportar a CSV» si aun así lo quieres.</p>
+    <div class="actions">
+      <button type="button" class="btn" id="aRestoreBtn">Restaurar una copia</button>
+      <button type="button" class="btn" id="aComprobarBtn">Comprobar una copia</button>
+      <input type="file" id="aRestore" accept=".json,application/json" hidden>
+    </div>
+    <p class="note" id="aRestoreMsg" hidden></p>
+    <div class="note copiadet" id="aCopiaDet" hidden></div>
+    <div class="field" id="aRestorePassWrap" hidden><label for="aRestorePass">Contraseña de la copia</label><div class="addcat"><input type="password" id="aRestorePass" autocomplete="current-password" aria-label="Contraseña de la copia"><button type="button" id="aRestoreOpen">Abrir copia</button></div></div>
+    <label class="check" id="aRestoreAjWrap" hidden><input type="checkbox" id="aRestoreAj"> <span>Sustituir también mis ajustes (lo que ganas, el límite, la moneda, los planes de cada mes y las previsiones) por los de la copia</span></label>
+    <div class="actions" id="aRestoreRow" hidden>
+      <button type="button" class="btn" id="aRestoreNo">Cancelar</button>
+      <button type="button" class="btn primary" id="aRestoreYes">Añadir a mi libreta</button>
+    </div>
+    <h4>Empezar de cero</h4>
+    <div class="actions" id="aWipeRow"><button type="button" class="btn danger" id="aWipe">Borrar todos mis datos</button></div>
+    <div class="wipebox" id="aWipeBox" hidden>
+      <p><b>¿Seguro que quieres borrarlo todo?</b></p>
+      <p class="note" id="aWipeTxt"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="aWipeNo">No, cancelar</button>
+        <button type="button" class="btn danger armed" id="aWipeYes">Sí, borrar todo</button>
+      </div>
+    </div>
+    <p class="err" id="aErr" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn" id="aCancel">Cerrar</button>
+      <button type="submit" class="btn primary">Guardar ajustes</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- hoja: plan de un mes -->
+<dialog class="scrim" id="sheetPlan" aria-labelledby="tPlan">
+  <form class="sheet" id="formPlan" aria-labelledby="tPlan" novalidate>
+    <div class="grip"></div>
+    <h3 id="tPlan">Plan del mes</h3>
+    <p class="note">Cambia lo que esperas cobrar y tu límite solo para este mes. Los demás meses siguen con tus valores de siempre.</p>
+    <div class="two eq">
+      <div class="field"><label for="pIng">Esperas cobrar</label><input id="pIng" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      <div class="field"><label for="pPres">Límite de gasto</label><input id="pPres" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+    </div>
+    <p class="note" id="pDef"></p>
+    <p class="err" id="pErr" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn" id="pReset" hidden>Volver al de siempre</button>
+      <button type="button" class="btn" id="pCancel">Cancelar</button>
+      <button type="submit" class="btn primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- hoja: producto -->
+<dialog class="scrim" id="sheetProd" aria-labelledby="tProd">
+  <form class="sheet" id="formProd" aria-labelledby="tProd" novalidate>
+    <div class="grip"></div>
+    <h3 id="tProd">Nuevo producto</h3>
+    <div class="field"><label for="prNombre">Nombre</label><input id="prNombre" maxlength="60" autocomplete="off" placeholder="Ej. Vanguard Global Stock Index"></div>
+    <div class="field"><label for="prTipo">Tipo</label>
+      <select id="prTipo"><option value="fondo">Fondo indexado</option><option value="etf">ETF</option><option value="accion">Acción</option><option value="inmueble">Inmueble</option><option value="otro">Otro</option></select>
+    </div>
+    <p class="note" id="prTipoNote"></p>
+    <div id="prDetalle" class="panel g14"></div>
+    <p class="err" id="prErr" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn danger" id="prDel" hidden>Eliminar</button>
+      <button type="button" class="btn" id="prCancel">Cerrar</button>
+      <button type="submit" class="btn primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- hoja: operación -->
+<dialog class="scrim" id="sheetOp" aria-labelledby="tOp">
+  <form class="sheet" id="formOp" aria-labelledby="tOp" novalidate>
+    <div class="grip"></div>
+    <h3 id="tOp">Nueva operación</h3>
+    <div class="toggle three clases" id="oClase">
+      <button type="button" data-v="bolsa" aria-pressed="true">Fondos, ETF, acciones</button>
+      <button type="button" data-v="inmueble" aria-pressed="false">Inmueble</button>
+      <button type="button" data-v="otro" aria-pressed="false">Otro</button>
+    </div>
+    <div class="toggle four" id="oTipo">
+      <button type="button" data-v="compra" aria-pressed="true">Compra</button>
+      <button type="button" data-v="venta" aria-pressed="false">Venta</button>
+      <button type="button" data-v="aportacion" aria-pressed="false">Aportación</button>
+      <button type="button" data-v="retirada" aria-pressed="false">Retirada</button>
+      <button type="button" data-v="dividendo" aria-pressed="false">Dividendo</button>
+      <button type="button" data-v="traspaso" aria-pressed="false">Traspaso</button>
+    </div>
+    <div class="field"><label for="oProd" id="oProdLbl">Producto</label><select id="oProd"></select></div>
+    <!-- F3-04: traspaso entre fondos: el fondo al que van y las participaciones que recibes -->
+    <div class="field" id="oDestWrap" hidden><label for="oDest">Hacia el fondo</label><select id="oDest"></select></div>
+    <button type="button" class="btn small solo-inicio" id="oNuevoProd" hidden>Crear producto</button>
+    <div class="field" id="oConceptoWrap" hidden><label for="oConcepto">¿Qué estás pagando?</label><select id="oConcepto"></select></div>
+    <div class="two eq">
+      <div class="field" id="oImpWrap"><label for="oImp" id="oImpLbl">Importe</label><input id="oImp" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+      <div class="field" id="oUnidWrap"><label for="oUnid" id="oUnidLbl">Participaciones</label><input id="oUnid" inputmode="decimal" autocomplete="off" placeholder="Ej. 12,3456"></div>
+      <div class="field" id="oUnidDestWrap" hidden><label for="oUnidDest">Participaciones que recibes</label><input id="oUnidDest" inputmode="decimal" autocomplete="off" placeholder="Ej. 30,1234"></div>
+      <div class="field" id="oComWrap"><label for="oCom">Comisión (incluida)</label><input id="oCom" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      <div class="field"><label for="oFecha">Fecha</label><input id="oFecha" type="date"></div>
+    </div>
+    <p class="note" id="oTotal"></p>
+    <div class="field" id="oCuentaWrap"><label for="oCuenta" id="oCuentaLbl">Sale de</label><select id="oCuenta"></select></div>
+    <p class="note" id="oCuentaNote"></p>
+    <div class="field"><label for="oNota">Nota</label><input id="oNota" maxlength="80" placeholder="Opcional" autocomplete="off"></div>
+    <p class="note" id="oCerrado" hidden></p>
+    <p class="err" id="oErr" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn danger" id="oDel" hidden>Eliminar</button>
+      <button type="button" class="btn" id="oCancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="oSave">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- hoja: copia de seguridad -->
+<dialog class="scrim" id="sheetCopia" aria-labelledby="tCopia">
+  <form class="sheet" id="formCopia" aria-labelledby="tCopia" novalidate>
+    <div class="grip"></div>
+    <h3 id="tCopia">Copia de seguridad</h3>
+    <p class="note">Protege la copia con una contraseña. Sin ella nadie puede abrirla, tampoco tú: si la olvidas, la copia no sirve. La app no guarda la contraseña en ningún sitio.</p>
+    <div id="kPaso1" class="panel g12">
+      <p class="note">Puede ser la misma que la de la app o otra distinta: la copia se cifra aparte, con su propia sal, y no depende de la llave de este iPhone.</p>
+      <div class="field"><label for="kPass">Contraseña (12 caracteres o 4 palabras como mínimo)</label><input type="password" id="kPass" autocomplete="new-password" aria-describedby="kFuerza"></div>
+      <div class="fuerza" id="kFuerza" aria-live="polite"><span class="barra"><i></i></span><span class="fz-texto"></span></div>
+      <div class="field"><label for="kPass2">Repite la contraseña</label><input type="password" id="kPass2" autocomplete="new-password"></div>
+      <p class="err" id="kErr" role="alert"></p>
+      <div class="actions"><button type="submit" class="btn primary" id="kCifrar">Cifrar copia</button></div>
+    </div>
+    <div id="kPaso2" class="panel g12" hidden>
+      <p class="note" id="kListo"></p>
+      <div class="actions"><button type="button" class="btn" id="kCancel">Cancelar</button><button type="button" class="btn primary" id="kGuardar">Guardar en Archivos</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="aviso" id="otraPestana" aria-labelledby="otraPestanaT" aria-describedby="otraPestanaD"><h2 id="otraPestanaT">La libreta ha cambiado en otra pestaña</h2><p class="note" id="otraPestanaD">Se han guardado cambios desde otra pestaña o ventana. Para no pisarlos, esta se ha bloqueado y ya no guarda nada. Recárgala para seguir con los datos al día.</p><button type="button" class="btn primary" id="otraPestanaBtn">Recargar</button></dialog>
+<div class="lock" id="lock" hidden><div class="lockbox"><img src="./icon.png" class="lockico" alt=""><div id="lockBody" class="panel g14"></div></div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
 </body>
+</html>
