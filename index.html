@@ -60,15 +60,22 @@
         <span class="monthpick"><span class="monthname" id="mesNombre">—</span><input type="month" id="mesPick" aria-label="Elegir mes"></span>
         <button class="iconbtn" id="nextMes" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
+      <!-- una frase para este mes; se escribe aquí mismo -->
+      <div class="notames" id="notaMes"></div>
       <div class="quad" id="quad"></div>
       <div id="budgetBox" class="budgetbox"></div>
       <div class="cierrebar" id="cierreBar"></div>
     </div>
 
+    <!-- el mes día a día: más rojo cuanto más gastaste; tocar un día deja solo sus movimientos -->
+    <div class="card" id="calMes"></div>
+
     <div class="card" id="colchon"></div>
 
     <div class="sec">
       <h2>Movimientos <small id="nMov"></small></h2>
+      <input type="search" class="buscar" id="buscar" placeholder="Buscar en todos los meses" aria-label="Buscar movimientos en todos los meses" autocomplete="off" enterkeyhint="search">
+      <p class="note" id="buscarRes" role="status" hidden></p>
       <div class="filtro" id="filtro" hidden></div>
       <div class="days" id="days"></div>
     </div>

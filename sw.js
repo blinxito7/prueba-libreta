@@ -7,7 +7,7 @@
 // «Actualizar» en Ajustes. Aunque el navegador active este service worker por su cuenta (al cerrar la app), sigue
 // sirviendo la versión aprobada.
 // VERSION tiene que coincidir con APP_VERSION de index.html (lo comprueba tests/sw.test.mjs).
-const VERSION = '2.1.2';
+const VERSION = '2.2.0';
 const PREFIJO = 'libreta-',
   CACHE = PREFIJO + VERSION,
   CONTROL = PREFIJO + 'control';
