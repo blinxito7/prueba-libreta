@@ -252,6 +252,13 @@
       <div class="chart" id="ipChart"></div>
       <div class="legend-line"><span><i class="sq c-inv"></i>Fondos, ETF, acciones y otros</span><span><i class="sq c3"></i>Inmuebles</span><span><i class="ln puesto"></i>Lo que habrás puesto</span><span><i class="sq c-muted tenue"></i>Zona clara: previsto</span></div>
     </div>
+    <!-- 2.6.0: lo que pone cada parte (fondos, ETF, acciones y otros; inmuebles) y cada producto -->
+    <div class="card" id="ipPartesCard">
+      <div class="eyebrow" id="ipPartesT">Qué pone cada parte</div>
+      <div class="legend-line"><span><i class="sq ipl-hoy"></i>Lo que tienes hoy</span><span><i class="sq ipl-ap"></i>Lo que pondrás</span><span><i class="sq ipl-rin"></i>Lo que rinde</span></div>
+      <div class="ipartes" id="ipPartes"></div>
+      <p class="note" id="ipPartesNota"></p>
+    </div>
     <div class="card">
       <div class="eyebrow">Tus palancas · muévelas y mira cómo cambia</div>
       <p class="note" id="ipBase"></p>
@@ -263,7 +270,12 @@
         </div>
         <div class="pal" data-pal="RA">
           <div class="palhead"><label for="ipRA">Rentabilidad al año</label><output id="ipRAVal" for="ipRA"></output></div>
+          <div class="toggle" id="ipRModo" role="group" aria-label="Cómo pones la rentabilidad">
+            <button type="button" data-rmodo="total" aria-pressed="true">Una para todo</button>
+            <button type="button" data-rmodo="prod" aria-pressed="false">Por producto</button>
+          </div>
           <input type="range" id="ipRA" min="-5" max="20" step="0.5" value="4">
+          <div class="iprp" id="ipRP" hidden></div>
           <div class="palpie"><small id="ipRABase"></small><small class="efecto" id="ipRAEf"></small></div>
         </div>
         <div class="pal" data-pal="SA">
@@ -293,13 +305,14 @@
     <div class="card">
       <details class="pliega" id="ipAnios">
         <summary>Año a año</summary>
-        <div class="twrap"><table class="t narrow" id="ipTabla"></table></div>
+        <p class="note mt0" id="ipAniosNota"></p>
+        <div class="ipanios" id="ipAniosL"></div>
       </details>
     </div>
     <div class="card">
       <details class="pliega" id="ipRentDet">
         <summary>De dónde sale tu rentabilidad</summary>
-        <div id="ipRent" class="panel g8"></div>
+        <div id="ipRent" class="iprent"></div>
       </details>
     </div>
   </section>
@@ -667,14 +680,15 @@
       <button type="button" class="pill" id="ciHoy">Como está hoy</button>
     </div>
     <b class="rotulo">Cuándo avisarte</b>
-    <p class="note mt0">Si un producto se aleja de su peso más de:</p>
-    <div class="seg" id="ciBanda" role="group" aria-label="Margen antes de avisar">
+    <p class="note mt0">Te aviso en el Resumen si un producto se aparta de su peso ideal más de:</p>
+    <div class="seg cuatro" id="ciBanda" role="group" aria-label="Margen antes de avisar">
       <button type="button" class="pill" data-v="3" aria-pressed="false">3 puntos</button>
       <button type="button" class="pill" data-v="5" aria-pressed="true">5 puntos</button>
       <button type="button" class="pill" data-v="10" aria-pressed="false">10 puntos</button>
       <button type="button" class="pill" data-v="0" aria-pressed="false">Nunca</button>
     </div>
-    <label class="check"><input type="checkbox" id="ciAnual" checked><span>Y una vez al año, un año después del último rebalanceo</span></label>
+    <p class="note mt0" id="ciEjemplo" aria-live="polite"></p>
+    <label class="check"><input type="checkbox" id="ciAnual" checked><span>Recordarme revisarla cada año<small>Una vez al año te aviso para que le eches un vistazo, aunque no se haya desviado: al año de crearla y, después, al año de cada vez que toques «He rebalanceado hoy».</small></span></label>
     <p class="err" id="ciErr" role="alert"></p>
     <div class="actions">
       <button type="button" class="btn danger" id="ciDel" hidden>Quitar</button>
