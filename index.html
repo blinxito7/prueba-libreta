@@ -85,10 +85,17 @@
   <section class="panel" id="p-historico" role="tabpanel" aria-labelledby="tab-historico" hidden>
     <div class="seg" id="hPer"></div>
     <div class="kpis" id="hKpis"></div>
+    <!-- 2.4.0: el gráfico enseña ahorro, gastos o ingresos; al tocar (o arrastrar) una barra sale ese mes debajo -->
     <div class="card">
-      <div class="eyebrow">Ahorro e inversión por mes</div>
-      <div class="chart" id="hChart"></div>
-      <div class="legend-line"><span><i class="sq c-ok"></i>Ahorro</span><span><i class="sq c-inv"></i>Invertido</span><span><i class="sq c-over"></i>Mes en negativo</span></div>
+      <div class="eyebrow" id="hTit">Ahorro e inversión por mes</div>
+      <div class="toggle three" id="hVer" role="group" aria-label="Qué enseña el gráfico">
+        <button type="button" data-v="ahorro" aria-pressed="true">Ahorro</button>
+        <button type="button" data-v="gasto" aria-pressed="false">Gastos</button>
+        <button type="button" data-v="ingreso" aria-pressed="false">Ingresos</button>
+      </div>
+      <div class="chart tocable" id="hChart"></div>
+      <div class="legend-line" id="hLey"></div>
+      <div class="hdet" id="hDet" aria-live="polite"></div>
     </div>
     <div class="card">
       <div class="eyebrow">Mes a mes · en euros · toca un mes para verlo y editarlo</div>
@@ -113,27 +120,73 @@
       <div class="pie-wrap" id="pieWrap"></div>
       <div class="legend" id="pieLegend"></div>
     </div>
+    <!-- 2.4.0: al tocar un concepto, su evolución, lo que sueles gastar y sus últimos movimientos -->
+    <div class="card piedet" id="pieDet" aria-live="polite" hidden></div>
   </section>
 
   <!-- PREVISIÓN -->
   <section class="panel" id="p-prevision" role="tabpanel" aria-labelledby="tab-prevision" hidden>
-    <div class="card">
+    <!-- 2.4.0: una previsión sencilla. Parte de tus datos reales (las medias de tus meses), se elige el plazo arriba y
+         las palancas de abajo la mueven en directo; lo fino (por concepto y qué meses cuentan) queda plegado al final. -->
+    <div class="card prevhero">
+      <div class="seg" id="fcHor" role="group" aria-label="Plazo de la previsión"></div>
       <div>
-        <div class="eyebrow">Ahorro previsto en 12 meses</div>
+        <div class="eyebrow" id="fcEyebrow">Ahorrarás en 1 año</div>
         <div class="hero" id="fcHero">—</div>
       </div>
+      <div class="kpis" id="fcKpis"></div>
       <div class="sub" id="fcSub"></div>
       <div class="chart" id="fcChart"></div>
       <div class="legend-line" id="fcLegend"><span><i></i>Saldo real de tus cuentas</span><span><i class="proj"></i>Saldo previsto</span><span id="fcBandLbl"><i class="band"></i>Rango probable</span></div>
     </div>
     <div class="card">
-      <div class="twrap"><table class="t narrow" id="fcTable"></table></div>
+      <div class="eyebrow">Tus palancas · muévelas y mira cómo cambia</div>
+      <p class="note" id="fcBase"></p>
+      <div class="seg" id="fcPer" role="group" aria-label="Meses en los que se basa"></div>
+      <div class="palancas">
+        <div class="pal" data-pal="AjI">
+          <div class="palhead"><label for="fcAjI">Ingresos al mes</label><output id="fcAjIVal" for="fcAjI"></output></div>
+          <input type="range" id="fcAjI" min="-50" max="50" step="1" value="0">
+          <div class="palpie"><small id="fcAjIBase"></small><small class="efecto" id="fcAjIEf"></small></div>
+        </div>
+        <div class="pal" data-pal="AjG">
+          <div class="palhead"><label for="fcAjG">Gastos al mes</label><output id="fcAjGVal" for="fcAjG"></output></div>
+          <input type="range" id="fcAjG" min="-50" max="50" step="1" value="0">
+          <div class="palpie"><small id="fcAjGBase"></small><small class="efecto" id="fcAjGEf"></small></div>
+        </div>
+        <div class="pal" data-pal="Inv">
+          <div class="palhead"><label for="fcInvR">Inviertes al mes</label><input id="fcInv" class="palnum" inputmode="decimal" autocomplete="off" aria-label="Inversión prevista al mes"></div>
+          <input type="range" id="fcInvR" min="0" max="100000" step="1000" value="0" aria-label="Inversión prevista al mes, deslizando">
+          <div class="palpie"><small id="fcInvMedia"></small><small class="efecto" id="fcInvEf"></small></div>
+        </div>
+        <div class="pal" data-pal="SubI">
+          <div class="palhead"><label for="fcSubI">Subida de sueldo al año</label><output id="fcSubIVal" for="fcSubI"></output></div>
+          <input type="range" id="fcSubI" min="0" max="10" step="0.1" value="0">
+          <div class="palpie"><small id="fcSubIBase"></small><small class="efecto" id="fcSubIEf"></small></div>
+        </div>
+        <div class="pal" data-pal="SubG">
+          <div class="palhead"><label for="fcSubG">Inflación: suben tus gastos al año</label><output id="fcSubGVal" for="fcSubG"></output></div>
+          <input type="range" id="fcSubG" min="0" max="10" step="0.1" value="0">
+          <div class="palpie"><small id="fcSubGBase"></small><small class="efecto" id="fcSubGEf"></small></div>
+        </div>
+        <div class="pal" data-pal="Extra">
+          <div class="palhead"><span class="paln">Un gasto grande previsto</span><small class="efecto" id="fcExtraEf"></small></div>
+          <div class="palextra">
+            <input id="fcExtraImp" inputmode="decimal" autocomplete="off" placeholder="Importe" aria-label="Importe del gasto grande">
+            <select id="fcExtraMes" aria-label="Mes del gasto grande"></select>
+          </div>
+          <div class="palpie"><small>Un coche, un viaje, una reforma: se resta en su mes.</small></div>
+        </div>
+      </div>
+      <div><button type="button" class="linkbtn" id="fcReset">Volver a tus datos reales</button></div>
     </div>
     <!-- F3-03: la previsión mes a mes, con pagas extra y recibos en su mes -->
     <div class="card">
-      <div class="eyebrow">Próximos 12 meses</div>
-      <div class="twrap"><table class="t narrow" id="fcDoce"></table></div>
-      <p class="note" id="fcDoceNota"></p>
+      <details class="pliega" id="fcDoceDet">
+        <summary>Mes a mes, los próximos 12 meses</summary>
+        <div class="twrap"><table class="t narrow" id="fcDoce"></table></div>
+        <p class="note" id="fcDoceNota"></p>
+      </details>
     </div>
     <div class="card">
       <div class="eyebrow">Recurrentes y pagos planificados</div>
@@ -142,27 +195,17 @@
       <p class="note">Nómina, alquiler, recibos, suscripciones y pagas extra. Cuando llega su día, el Mes te pide confirmarlo con un toque, y la previsión los pone en su mes: una paga extra en junio y diciembre, un seguro anual en el mes en que se paga.</p>
     </div>
     <div class="card">
-      <div class="eyebrow">KPIs de la previsión</div>
-      <div class="kpis" id="fcKpis"></div>
-      <p class="note">Cada cifra es la media de los meses que aparecen más abajo. Escribe otra si sabes que va a cambiar, como una subida de sueldo o un préstamo que terminas. Deja el campo vacío para volver a la media.</p>
-      <b class="rotulo">Ingresos al mes</b>
-      <div class="crows" id="fcIng"></div>
-      <b class="rotulo">Gastos al mes</b>
-      <div class="crows" id="fcGas"></div>
-      <b class="rotulo">Lo que inviertes al mes</b>
-      <div class="crows"><div class="crow"><span class="n"><b><i class="dot diamond c-inv"></i><span>Inversión</span></b><small id="fcInvMedia"></small></span><input id="fcInv" inputmode="decimal" autocomplete="off" aria-label="Inversión prevista al mes"></div></div>
-      <div class="two eq">
-        <div class="field"><label for="fcSubI">Subida ingresos %/año</label><input id="fcSubI" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-        <div class="field"><label for="fcSubG">Subida gastos %/año</label><input id="fcSubG" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-      </div>
-      <p class="fc-note" id="fcBase"></p>
-      <div><button type="button" class="linkbtn" id="fcReset">Volver a la media histórica</button></div>
-    </div>
-    <div class="card">
-      <div class="eyebrow">Meses con apuntes que se han tenido en cuenta</div>
-      <div class="seg" id="fcPer"></div>
-      <div class="twrap"><table class="t narrow fcmeses" id="fcMeses"></table></div>
-      <p class="note">Desmarca los meses atípicos, como uno con paga extra o una avería grande, para que no tuerzan la media.</p>
+      <details class="pliega" id="fcFino">
+        <summary>Afinar la base: cada concepto y qué meses cuentan</summary>
+        <p class="note">Cada cifra es la media de tus meses. Escribe otra si sabes que va a cambiar, como un préstamo que terminas. Deja el campo vacío para volver a la media.</p>
+        <b class="rotulo">Ingresos al mes</b>
+        <div class="crows" id="fcIng"></div>
+        <b class="rotulo">Gastos al mes</b>
+        <div class="crows" id="fcGas"></div>
+        <b class="rotulo">Meses con apuntes que cuentan</b>
+        <div class="twrap"><table class="t narrow fcmeses" id="fcMeses"></table></div>
+        <p class="note">Desmarca los meses atípicos, como uno con paga extra o una avería grande, para que no tuerzan la media.</p>
+      </details>
     </div>
   </section>
 
@@ -386,59 +429,138 @@
   </form>
 </dialog>
 
-<!-- hoja: ajustes -->
+<!-- hoja: ajustes. 2.4.0: a pantalla completa, como los ajustes de una app: una lista agrupada y, al tocar
+     Cuentas, Conceptos o Cambiar de móvil, su página con «‹ Ajustes» para volver. Guardar sigue siempre abajo. -->
 <dialog class="scrim" id="sheetAjustes" aria-labelledby="tAj">
-  <form class="sheet" id="formAjustes" aria-labelledby="tAj" novalidate>
+  <form class="sheet full ajustes" id="formAjustes" aria-labelledby="tAj" novalidate>
     <div class="grip"></div>
-    <h3 id="tAj">Ajustes</h3>
-    <div class="two eq">
-      <div class="field"><label for="aIng">Lo que ganas al mes</label><input id="aIng" inputmode="decimal" placeholder="Ej. 1.800" autocomplete="off"></div>
-      <div class="field"><label for="aPres">Límite de gasto al mes</label><input id="aPres" inputmode="decimal" placeholder="Ej. 1.300" autocomplete="off"></div>
+    <div class="ajbar">
+      <button type="button" class="ajatras" id="ajAtras" data-ajpag="inicio" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Ajustes</button>
+      <h3 id="tAj" tabindex="-1">Ajustes</h3>
     </div>
-    <div class="field"><label for="aMon">Moneda</label>
-      <select id="aMon">
+    <div class="cuerpo" id="ajCuerpo">
+      <div class="ajpag" data-pag="inicio">
+        <section class="ajgrupo" aria-labelledby="ajhMes">
+          <h4 id="ajhMes">Tu mes</h4>
+          <div class="ajlista">
+            <label class="ajfila campo" for="aIng"><span class="ajico c-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span><span class="ajtxt">Lo que ganas al mes</span><input id="aIng" inputmode="decimal" placeholder="1.800" autocomplete="off"></label>
+            <label class="ajfila campo" for="aPres"><span class="ajico c-warn" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="ajtxt">Límite de gasto al mes</span><input id="aPres" inputmode="decimal" placeholder="1.300" autocomplete="off"></label>
+            <label class="ajfila campo" for="aMon"><span class="ajico c-acc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 6.5A6 6 0 1 0 15 17.5"/><path d="M5 10h7M5 14h7"/></svg></span><span class="ajtxt">Moneda</span>
+              <select id="aMon">
         <option value="EUR">Euro (€)</option><option value="USD">Dólar (US$)</option><option value="GBP">Libra (£)</option>
         <option value="MXN">Peso mexicano</option><option value="ARS">Peso argentino</option><option value="COP">Peso colombiano</option>
         <option value="CLP">Peso chileno</option><option value="PEN">Sol peruano</option>
       </select>
+            </label>
+          </div>
+        </section>
+        <section class="ajgrupo" aria-labelledby="ajhOrg">
+          <h4 id="ajhOrg">Organiza</h4>
+          <div class="ajlista">
+            <button type="button" class="ajfila" data-ajpag="cuentas"><span class="ajico c-acc" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg></span><span class="ajtxt">Cuentas<small>Saldo inicial y cuenta por defecto</small></span><span class="ajval" id="ajNCuentas"></span><svg class="ajchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <button type="button" class="ajfila" data-ajpag="gasto"><span class="ajico c-over" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg></span><span class="ajtxt">Conceptos de gasto</span><span class="ajval" id="ajNGasto"></span><svg class="ajchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <button type="button" class="ajfila" data-ajpag="ingreso"><span class="ajico c-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14l5-5 4 4 7-7"/><path d="M15 6h5v5"/></svg></span><span class="ajtxt">Conceptos de ingreso</span><span class="ajval" id="ajNIngreso"></span><svg class="ajchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <button type="button" class="ajfila" data-ajpag="inversion"><span class="ajico c-inv" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2"/></svg></span><span class="ajtxt">Conceptos de inversión</span><span class="ajval" id="ajNInversion"></span><svg class="ajchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </section>
+        <section class="ajgrupo" aria-labelledby="ajhProt">
+          <h4 id="ajhProt">Protección</h4>
+          <div class="ajlista">
+            <div class="ajfila estatica"><span class="ajico c-inv" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="ajtxt"><span id="aProt"></span></span></div>
+            <div class="ajfilas prot" id="aProtRow"></div>
+          </div>
+        </section>
+        <section class="ajgrupo" aria-labelledby="ajhDatos">
+          <h4 id="ajhDatos">Tus datos</h4>
+          <div class="ajlista">
+            <div class="ajfilas" id="aExportRow" hidden>
+              <button type="button" class="ajfila " id="aBackup"><span class="ajico c-acc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><span class="ajtxt">Copia de seguridad<small>Cifrada con una contraseña</small></span><svg class="ajchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+              <button type="button" class="ajfila " id="aExport"><span class="ajico c-mut" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><span class="ajtxt">Exportar a CSV<small>Sin cifrar, para una hoja de cálculo</small></span><svg class="ajchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            </div>
+            <p class="note warn ajflujo" id="aExportAviso" role="status" hidden>El CSV sale <b>sin cifrar</b>: cualquiera que tenga el archivo podrá leer tus movimientos. Para guardar tus datos usa «Copia de seguridad». Toca otra vez «Exportar a CSV» si aun así lo quieres.</p>
+            <button type="button" class="ajfila " id="aRestoreBtn"><span class="ajico c-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span><span class="ajtxt">Restaurar una copia</span><svg class="ajchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <button type="button" class="ajfila " id="aComprobarBtn"><span class="ajico c-mut" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11l2 2 3.5-4"/></svg></span><span class="ajtxt">Comprobar una copia<small>Ve qué tiene sin restaurar nada</small></span><svg class="ajchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <input type="file" id="aRestore" accept=".json,application/json" hidden>
+            <div class="ajflujo">
+            <p class="note" id="aRestoreMsg" hidden></p>
+    <div class="note copiadet" id="aCopiaDet" hidden></div>
+    <div class="field" id="aRestorePassWrap" hidden><label for="aRestorePass">Contraseña de la copia</label><div class="addcat"><input type="password" id="aRestorePass" autocomplete="current-password" aria-label="Contraseña de la copia"><button type="button" id="aRestoreOpen">Abrir copia</button></div></div>
+    <label class="check" id="aRestoreAjWrap" hidden><input type="checkbox" id="aRestoreAj"> <span>Sustituir también mis ajustes (lo que ganas, el límite, la moneda, los planes de cada mes y las previsiones) por los de la copia</span></label>
+    <div class="actions" id="aRestoreRow" hidden>
+      <button type="button" class="btn" id="aRestoreNo">Cancelar</button>
+      <button type="button" class="btn primary" id="aRestoreYes">Añadir a mi libreta</button>
     </div>
-
-    <h4>Cuentas</h4>
-    <p class="note">El saldo inicial es lo que tenía cada cuenta antes del primer movimiento que apuntes o importes. Si no lo sabes, deja 0 y cuadra el último mes en el cierre.</p>
-    <div class="catlist" id="aCuentas"></div>
-    <div class="addcat"><input id="aNewCuenta" maxlength="30" placeholder="Nueva cuenta" aria-label="Nueva cuenta"><button type="button" data-addcuenta="1">Añadir</button></div>
-    <div class="field"><label for="aPrincipal">Cuenta de los movimientos sin cuenta</label><select id="aPrincipal"></select></div>
-
-    <h4>Conceptos de gasto</h4>
-    <p class="note">Cada concepto lleva la cuenta en la que suele ir. Es la que se usa en el cierre de mes.</p>
-    <div class="catlist" id="aCatsGasto"></div>
-    <div class="addcat"><input id="aNewGasto" maxlength="40" placeholder="Nuevo concepto de gasto" aria-label="Nuevo concepto de gasto"><button type="button" data-add="gasto">Añadir</button></div>
-    <h4>Conceptos de ingreso</h4>
-    <div class="catlist" id="aCatsIngreso"></div>
-    <div class="addcat"><input id="aNewIngreso" maxlength="40" placeholder="Nuevo concepto de ingreso" aria-label="Nuevo concepto de ingreso"><button type="button" data-add="ingreso">Añadir</button></div>
-    <h4>Conceptos de inversión</h4>
-    <div class="catlist" id="aCatsInversion"></div>
-    <div class="addcat"><input id="aNewInversion" maxlength="40" placeholder="Nuevo concepto de inversión" aria-label="Nuevo concepto de inversión"><button type="button" data-add="inversion">Añadir</button></div>
-    <p class="note">Si quitas un concepto o una cuenta, deja de salir en los desplegables; lo ya apuntado lo conserva.</p>
-
-    <h4>Protección</h4>
-    <p class="note" id="aProt"></p>
-    <div class="actions" id="aProtRow"></div>
-
-    <h4>Importar tu histórico</h4>
-    <p class="note">Exporta tu Numbers a Excel o CSV: una fila por concepto y una columna por mes, como en tu plantilla. Cada mes importado se guarda como su cierre; si importas el mismo mes otra vez, se sustituye.</p>
-    <div class="actions">
-      <button type="button" class="btn" id="aImportBtn">Importar desde Numbers</button>
-      <input type="file" id="aImport" accept=".xlsx,.csv,text/csv" hidden>
+            </div>
+            <button type="button" class="ajfila " id="aImportBtn"><span class="ajico c-warn" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span><span class="ajtxt">Importar desde Numbers<small>Excel o CSV: un mes por columna</small></span><svg class="ajchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <input type="file" id="aImport" accept=".xlsx,.csv,text/csv" hidden>
+            <div class="ajflujo">
+              <p class="note" id="aImportMsg" hidden></p>
+              <div class="actions" id="aImportRow" hidden>
+                <button type="button" class="btn" id="aImportNo">Cancelar</button>
+                <button type="button" class="btn primary" id="aImportYes">Importar</button>
+              </div>
+            </div>
+          </div>
+          <p class="ajpie" id="aStore"></p>
+          <p class="ajpie" id="aEspacio" role="status"></p>
+          <p class="ajpie">Importar: exporta tu Numbers a Excel o CSV, con una fila por concepto y una columna por mes, como en tu plantilla. Cada mes importado se guarda como su cierre; si importas el mismo mes otra vez, se sustituye.</p>
+        </section>
+        <section class="ajgrupo" aria-labelledby="ajhApp">
+          <h4 id="ajhApp">La app</h4>
+          <div class="ajlista">
+            <button type="button" class="ajfila" data-ajpag="movil"><span class="ajico c-acc" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><span class="ajtxt">Cambiar de móvil<small>Pasos para no perder nada</small></span><span class="ajval" id="ajNMovil"></span><svg class="ajchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <div class="ajfila estatica"><span class="ajico c-mut" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="ajtxt">Versión<small id="aVersion"></small></span></div>
+            <div class="ajflujo" id="aVersionRow" hidden><div class="actions"><button type="button" class="btn primary" id="aActualizar">Actualizar</button></div></div>
+            <button type="button" class="ajfila " id="aMedir"><span class="ajico c-mut" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.5 18a9 9 0 1 1 17 0"/></svg></span><span class="ajtxt">Medir la velocidad<small>Cuánto tarda cada pestaña con tus datos</small></span><svg class="ajchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <p class="note ajflujo" id="aMedirRes" role="status" hidden></p>
+          </div>
+        </section>
+        <section class="ajgrupo" aria-labelledby="ajhCero">
+          <h4 id="ajhCero">Empezar de cero</h4>
+          <div class="ajlista">
+            <div class="ajfilas" id="aWipeRow"><button type="button" class="ajfila peligro" id="aWipe"><span class="ajico c-over" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><span class="ajtxt">Borrar todos mis datos</span><svg class="ajchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+            <div class="ajflujo">
+            <div class="wipebox" id="aWipeBox" hidden>
+      <p><b>¿Seguro que quieres borrarlo todo?</b></p>
+      <p class="note" id="aWipeTxt"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="aWipeNo">No, cancelar</button>
+        <button type="button" class="btn danger armed" id="aWipeYes">Sí, borrar todo</button>
+      </div>
     </div>
-    <p class="note" id="aImportMsg" hidden></p>
-    <div class="actions" id="aImportRow" hidden>
-      <button type="button" class="btn" id="aImportNo">Cancelar</button>
-      <button type="button" class="btn primary" id="aImportYes">Importar</button>
-    </div>
+            </div>
+          </div>
+        </section>
+        <p class="ajpie centro">Tus datos están cifrados y solo en este dispositivo.<br>La libreta no envía nada a ningún servidor.</p>
+      </div>
 
-    <h4>Cambiar de móvil</h4>
-    <ol class="pasos" id="aGuiaMovil">
+      <div class="ajpag" data-pag="cuentas" data-titulo="Cuentas" hidden>
+        <p class="note">El saldo inicial es lo que tenía cada cuenta antes del primer movimiento que apuntes o importes. Si no lo sabes, deja 0 y cuadra el último mes en el cierre.</p>
+        <div class="catlist" id="aCuentas"></div>
+        <div class="addcat"><input id="aNewCuenta" maxlength="30" placeholder="Nueva cuenta" aria-label="Nueva cuenta"><button type="button" data-addcuenta="1">Añadir</button></div>
+        <div class="field"><label for="aPrincipal">Cuenta de los movimientos sin cuenta</label><select id="aPrincipal"></select></div>
+        <p class="note">Si quitas una cuenta, deja de salir al apuntar; lo ya apuntado la conserva.</p>
+      </div>
+      <div class="ajpag" data-pag="gasto" data-titulo="Conceptos de gasto" hidden>
+        <p class="note">Cada concepto lleva la cuenta en la que suele ir. Es la que se usa en el cierre de mes.</p>
+        <div class="catlist" id="aCatsGasto"></div>
+        <div class="addcat"><input id="aNewGasto" maxlength="40" placeholder="Nuevo concepto de gasto" aria-label="Nuevo concepto de gasto"><button type="button" data-add="gasto">Añadir</button></div>
+        <p class="note">Si quitas un concepto, deja de salir al apuntar; lo ya apuntado lo conserva.</p>
+      </div>
+      <div class="ajpag" data-pag="ingreso" data-titulo="Conceptos de ingreso" hidden>
+        <p class="note">Marca como «Rendimiento del ahorro» los intereses y dividendos: cuentan para el impuesto del año.</p>
+        <div class="catlist" id="aCatsIngreso"></div>
+        <div class="addcat"><input id="aNewIngreso" maxlength="40" placeholder="Nuevo concepto de ingreso" aria-label="Nuevo concepto de ingreso"><button type="button" data-add="ingreso">Añadir</button></div>
+        <p class="note">Si quitas un concepto, deja de salir al apuntar; lo ya apuntado lo conserva.</p>
+      </div>
+      <div class="ajpag" data-pag="inversion" data-titulo="Conceptos de inversión" hidden>
+        <p class="note">Lo que apuntas en Gastos como inversión, sin producto. Para seguir su valor, pásalo a Inversiones.</p>
+        <div class="catlist" id="aCatsInversion"></div>
+        <div class="addcat"><input id="aNewInversion" maxlength="40" placeholder="Nuevo concepto de inversión" aria-label="Nuevo concepto de inversión"><button type="button" data-add="inversion">Añadir</button></div>
+        <p class="note">Si quitas un concepto, deja de salir al apuntar; lo ya apuntado lo conserva.</p>
+      </div>
+      <div class="ajpag" data-pag="movil" data-titulo="Cambiar de móvil" hidden>
+        <ol class="pasos" id="aGuiaMovil">
       <li>En el móvil antiguo: «Copia de seguridad» (abajo, en Tus datos), con una contraseña que recuerdes. Guárdala en iCloud Drive o pásala a tu ordenador.</li>
       <li>En el nuevo: abre <b id="aUrl"></b> en Safari, toca Compartir → «Añadir a pantalla de inicio» y entra siempre desde ese icono.</li>
       <li>Crea la contraseña de la app.</li>
@@ -447,48 +569,14 @@
       <li>Activa Face ID en Ajustes → Protección.</li>
       <li>Cuando todo cuadre, haz una copia nueva desde el móvil nuevo y borra la libreta del antiguo («Borrar todos mis datos»).</li>
     </ol>
-
-    <h4>Versión de la app</h4>
-    <p class="note" id="aVersion"></p>
-    <div class="actions" id="aVersionRow" hidden><button type="button" class="btn primary" id="aActualizar">Actualizar</button></div>
-    <div class="actions"><button type="button" class="btn" id="aMedir">Medir la velocidad</button></div>
-    <p class="note" id="aMedirRes" role="status" hidden></p>
-
-    <h4>Tus datos</h4>
-    <p class="note" id="aStore"></p>
-    <p class="note" id="aEspacio" role="status"></p>
-    <div class="actions" id="aExportRow" hidden>
-      <button type="button" class="btn" id="aBackup">Copia de seguridad</button>
-      <button type="button" class="btn" id="aExport">Exportar a CSV</button>
-    </div>
-    <p class="note warn" id="aExportAviso" role="status" hidden>El CSV sale <b>sin cifrar</b>: cualquiera que tenga el archivo podrá leer tus movimientos. Para guardar tus datos usa «Copia de seguridad». Toca otra vez «Exportar a CSV» si aun así lo quieres.</p>
-    <div class="actions">
-      <button type="button" class="btn" id="aRestoreBtn">Restaurar una copia</button>
-      <button type="button" class="btn" id="aComprobarBtn">Comprobar una copia</button>
-      <input type="file" id="aRestore" accept=".json,application/json" hidden>
-    </div>
-    <p class="note" id="aRestoreMsg" hidden></p>
-    <div class="note copiadet" id="aCopiaDet" hidden></div>
-    <div class="field" id="aRestorePassWrap" hidden><label for="aRestorePass">Contraseña de la copia</label><div class="addcat"><input type="password" id="aRestorePass" autocomplete="current-password" aria-label="Contraseña de la copia"><button type="button" id="aRestoreOpen">Abrir copia</button></div></div>
-    <label class="check" id="aRestoreAjWrap" hidden><input type="checkbox" id="aRestoreAj"> <span>Sustituir también mis ajustes (lo que ganas, el límite, la moneda, los planes de cada mes y las previsiones) por los de la copia</span></label>
-    <div class="actions" id="aRestoreRow" hidden>
-      <button type="button" class="btn" id="aRestoreNo">Cancelar</button>
-      <button type="button" class="btn primary" id="aRestoreYes">Añadir a mi libreta</button>
-    </div>
-    <h4>Empezar de cero</h4>
-    <div class="actions" id="aWipeRow"><button type="button" class="btn danger" id="aWipe">Borrar todos mis datos</button></div>
-    <div class="wipebox" id="aWipeBox" hidden>
-      <p><b>¿Seguro que quieres borrarlo todo?</b></p>
-      <p class="note" id="aWipeTxt"></p>
-      <div class="actions">
-        <button type="button" class="btn" id="aWipeNo">No, cancelar</button>
-        <button type="button" class="btn danger armed" id="aWipeYes">Sí, borrar todo</button>
       </div>
     </div>
-    <p class="err" id="aErr" role="alert"></p>
-    <div class="actions">
-      <button type="button" class="btn" id="aCancel">Cerrar</button>
-      <button type="submit" class="btn primary">Guardar ajustes</button>
+    <div class="botonera">
+      <p class="err" id="aErr" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="aCancel">Cerrar</button>
+        <button type="submit" class="btn primary">Guardar ajustes</button>
+      </div>
     </div>
   </form>
 </dialog>
