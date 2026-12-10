@@ -28,16 +28,16 @@
   </header>
 
   <nav class="tabs four" id="tabsG" role="tablist" aria-label="Control de gastos">
-    <button class="tab" role="tab" id="tab-mes" aria-controls="p-mes" data-tab="mes" aria-selected="true">Mes</button>
-    <button class="tab" role="tab" id="tab-historico" aria-controls="p-historico" data-tab="historico" aria-selected="false">Histórico</button>
-    <button class="tab" role="tab" id="tab-sectores" aria-controls="p-sectores" data-tab="sectores" aria-selected="false">Sectores</button>
-    <button class="tab" role="tab" id="tab-prevision" aria-controls="p-prevision" data-tab="prevision" aria-selected="false">Previsión</button>
+    <button class="tab" role="tab" id="tab-mes" aria-controls="p-mes" data-tab="mes" aria-selected="true"><svg class="tabico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Mes</span></button>
+    <button class="tab" role="tab" id="tab-historico" aria-controls="p-historico" data-tab="historico" aria-selected="false"><svg class="tabico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Histórico</span></button>
+    <button class="tab" role="tab" id="tab-sectores" aria-controls="p-sectores" data-tab="sectores" aria-selected="false"><svg class="tabico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15 2.8a8.6 8.6 0 0 1 6.2 6.2H15z"/></svg><span>Sectores</span></button>
+    <button class="tab" role="tab" id="tab-prevision" aria-controls="p-prevision" data-tab="prevision" aria-selected="false"><svg class="tabico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17l5-5 3.5 3.5L20.5 7"/><path d="M15 7h5.5v5.5"/></svg><span>Previsión</span></button>
   </nav>
-  <nav class="tabs four" id="tabsI" role="tablist" aria-label="Inversiones" hidden>
-    <button class="tab" role="tab" id="tab-resumen" aria-controls="p-resumen" data-tab="resumen" aria-selected="false">Resumen</button>
-    <button class="tab" role="tab" id="tab-productos" aria-controls="p-productos" data-tab="productos" aria-selected="false">Productos</button>
-    <button class="tab" role="tab" id="tab-operaciones" aria-controls="p-operaciones" data-tab="operaciones" aria-selected="false">Historial</button>
-    <button class="tab" role="tab" id="tab-iprev" aria-controls="p-iprev" data-tab="iprev" aria-selected="false">Previsión</button>
+  <nav class="tabs four inv" id="tabsI" role="tablist" aria-label="Inversiones" hidden>
+    <button class="tab" role="tab" id="tab-resumen" aria-controls="p-resumen" data-tab="resumen" aria-selected="false"><svg class="tabico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Resumen</span></button>
+    <button class="tab" role="tab" id="tab-productos" aria-controls="p-productos" data-tab="productos" aria-selected="false"><svg class="tabico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8.5 4.5L12 12 3.5 7.5z"/><path d="M3.5 12L12 16.5 20.5 12M3.5 16.5L12 21l8.5-4.5"/></svg><span>Productos</span></button>
+    <button class="tab" role="tab" id="tab-operaciones" aria-controls="p-operaciones" data-tab="operaciones" aria-selected="false"><svg class="tabico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Historial</span></button>
+    <button class="tab" role="tab" id="tab-iprev" aria-controls="p-iprev" data-tab="iprev" aria-selected="false"><svg class="tabico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17l5-5 3.5 3.5L20.5 7"/><path d="M15 7h5.5v5.5"/></svg><span>Previsión</span></button>
   </nav>
 
   <!-- MES -->
@@ -225,6 +225,12 @@
   <section class="panel" id="p-productos" role="tabpanel" aria-labelledby="tab-productos" hidden>
     <div class="sec">
       <h2>Tus productos <small id="nProd"></small></h2>
+      <div class="seg" id="prodOrden" role="group" aria-label="Ordenar los productos">
+        <button type="button" class="pill" data-orden="valor" aria-pressed="true">Valor</button>
+        <button type="button" class="pill" data-orden="gan" aria-pressed="false">Ganancia</button>
+        <button type="button" class="pill" data-orden="rent" aria-pressed="false">Rentabilidad</button>
+        <button type="button" class="pill" data-orden="nombre" aria-pressed="false">Nombre</button>
+      </div>
       <div class="prods" id="prodList"></div>
       <div><button type="button" class="btn small" data-act="addprod">Añadir producto</button></div>
       <p class="note" id="precioNota"></p>
@@ -232,45 +238,92 @@
   </section>
 
   <!-- INVERSIONES: PREVISIÓN -->
+  <!-- 2.5.0: como la previsión de Gastos: parte de tu historial, el plazo se elige arriba (de 1 a 30 años) y las palancas
+       la mueven en directo; los inmuebles, el año a año y de dónde sale la rentabilidad quedan plegados. -->
   <section class="panel" id="p-iprev" role="tabpanel" aria-labelledby="tab-iprev" hidden>
-    <div class="card">
+    <div class="card prevhero">
+      <div class="seg cinco" id="ipHor" role="group" aria-label="Plazo de la previsión"></div>
       <div>
-        <div class="eyebrow">Inversiones previstas en 12 meses</div>
+        <div class="eyebrow" id="ipEyebrow">Tus inversiones en 10 años</div>
         <div class="hero" id="ipHero">—</div>
       </div>
+      <div class="kpis" id="ipKpis"></div>
       <div class="sub" id="ipSub"></div>
       <div class="chart" id="ipChart"></div>
-      <div class="legend-line"><span><i class="sq c-inv"></i>Fondos, ETF, acciones y otros</span><span><i class="sq c3"></i>Inmuebles</span><span><i class="sq c-muted tenue"></i>Zona clara: previsto</span></div>
+      <div class="legend-line"><span><i class="sq c-inv"></i>Fondos, ETF, acciones y otros</span><span><i class="sq c3"></i>Inmuebles</span><span><i class="ln puesto"></i>Lo que habrás puesto</span><span><i class="sq c-muted tenue"></i>Zona clara: previsto</span></div>
     </div>
     <div class="card">
-      <div class="twrap"><table class="t narrow" id="ipTabla"></table></div>
-    </div>
-    <div class="card">
-      <div class="eyebrow">Supuestos de la previsión</div>
-      <b class="rotulo">Fondos, ETF, acciones y otros</b>
-      <div id="ipRent" class="panel g8"></div>
-      <div class="two eq">
-        <div class="field"><label for="ipAA">Aportas / mes</label><input id="ipAA" inputmode="decimal" autocomplete="off"></div>
-        <div class="field"><label for="ipRA">Rentabilidad %/año</label><input id="ipRA" inputmode="decimal" autocomplete="off"></div>
+      <div class="eyebrow">Tus palancas · muévelas y mira cómo cambia</div>
+      <p class="note" id="ipBase"></p>
+      <div class="palancas">
+        <div class="pal" data-pal="AA">
+          <div class="palhead"><label for="ipAAR">Aportas al mes</label><input id="ipAA" class="palnum" inputmode="decimal" autocomplete="off" aria-label="Aportación al mes a fondos, ETF, acciones y otros"></div>
+          <input type="range" id="ipAAR" min="0" max="300000" step="1000" value="0" aria-label="Aportación al mes, deslizando">
+          <div class="palpie"><small id="ipAABase"></small><small class="efecto" id="ipAAEf"></small></div>
+        </div>
+        <div class="pal" data-pal="RA">
+          <div class="palhead"><label for="ipRA">Rentabilidad al año</label><output id="ipRAVal" for="ipRA"></output></div>
+          <input type="range" id="ipRA" min="-5" max="20" step="0.5" value="4">
+          <div class="palpie"><small id="ipRABase"></small><small class="efecto" id="ipRAEf"></small></div>
+        </div>
+        <div class="pal" data-pal="SA">
+          <div class="palhead"><label for="ipSA">Subes la aportación cada año</label><output id="ipSAVal" for="ipSA"></output></div>
+          <input type="range" id="ipSA" min="0" max="10" step="0.5" value="0">
+          <div class="palpie"><small id="ipSABase"></small><small class="efecto" id="ipSAEf"></small></div>
+        </div>
+        <div class="pal" data-pal="IN">
+          <div class="palhead"><label for="ipIN">Inflación al año</label><output id="ipINVal" for="ipIN"></output></div>
+          <input type="range" id="ipIN" min="0" max="8" step="0.5" value="2">
+          <div class="palpie"><small id="ipINBase"></small><small class="efecto" id="ipINEf"></small></div>
+        </div>
       </div>
-      <b class="rotulo">Inmuebles</b>
-      <div class="assump">
-        <div class="field"><label for="ipAI">Pagas / mes</label><input id="ipAI" inputmode="decimal" autocomplete="off"></div>
-        <div class="field"><label for="ipMI">Nº de meses</label><input id="ipMI" inputmode="numeric" autocomplete="off"></div>
-        <div class="field"><label for="ipRI">Sube %/año</label><input id="ipRI" inputmode="decimal" autocomplete="off"></div>
-      </div>
-      <p class="fc-note" id="ipBase"></p>
       <div><button type="button" class="linkbtn" id="ipReset">Volver a los valores de tu historial</button></div>
+    </div>
+    <div class="card">
+      <details class="pliega" id="ipInmDet">
+        <summary>Inmuebles: lo que pagas y lo que se revalorizan</summary>
+        <div class="assump">
+          <div class="field"><label for="ipAI">Pagas / mes</label><input id="ipAI" inputmode="decimal" autocomplete="off"></div>
+          <div class="field"><label for="ipMI">Nº de meses</label><input id="ipMI" inputmode="numeric" autocomplete="off"></div>
+          <div class="field"><label for="ipRI">Sube %/año</label><input id="ipRI" inputmode="decimal" autocomplete="off"></div>
+        </div>
+        <p class="note">Se valoran por lo pagado salvo que pongas una revalorización. Los pagos siguen los meses que digas y luego paran.</p>
+      </details>
+    </div>
+    <div class="card">
+      <details class="pliega" id="ipAnios">
+        <summary>Año a año</summary>
+        <div class="twrap"><table class="t narrow" id="ipTabla"></table></div>
+      </details>
+    </div>
+    <div class="card">
+      <details class="pliega" id="ipRentDet">
+        <summary>De dónde sale tu rentabilidad</summary>
+        <div id="ipRent" class="panel g8"></div>
+      </details>
     </div>
   </section>
 
   <!-- INVERSIONES: OPERACIONES -->
   <section class="panel" id="p-operaciones" role="tabpanel" aria-labelledby="tab-operaciones" hidden>
-    <div class="card" id="realizadas"></div>
+    <!-- 2.5.0: lo invertido cada mes; tocar una barra deja en la lista solo ese mes -->
+    <div class="card" id="opResumen">
+      <div class="eyebrow">Lo que has invertido cada mes</div>
+      <div class="kpis" id="opKpis"></div>
+      <div class="chart tocable" id="opChart"></div>
+      <div class="legend-line"><span><i class="sq c-inv"></i>Invertido</span><span><i class="sq c-acc"></i>Retirado o vendido</span></div>
+      <p class="pista" id="opPista">Toca una barra para ver solo las operaciones de ese mes.</p>
+    </div>
     <div class="sec">
       <h2>Operaciones <small id="nOps"></small></h2>
+      <div class="seg" id="opTipo" role="group" aria-label="Tipo de operación"></div>
+      <div class="opfiltros">
+        <div class="field"><label for="opProd">Producto</label><select id="opProd"></select></div>
+        <button type="button" class="linkbtn" id="opQuitar" hidden>Quitar filtros</button>
+      </div>
       <div class="days" id="opList"></div>
     </div>
+    <div class="card" id="realizadas"></div>
   </section>
 
   <p class="status" id="status">Abriendo la libreta…</p>
@@ -596,6 +649,36 @@
     <div class="actions">
       <button type="button" class="btn" id="pReset" hidden>Volver al de siempre</button>
       <button type="button" class="btn" id="pCancel">Cancelar</button>
+      <button type="submit" class="btn primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 2.5.0, hoja: cartera ideal (pesos de cada producto, cuándo avisar) -->
+<dialog class="scrim" id="sheetCartera" aria-labelledby="tCartera">
+  <form class="sheet" id="formCartera" aria-labelledby="tCartera" novalidate>
+    <div class="grip"></div>
+    <h3 id="tCartera">Cartera ideal</h3>
+    <p class="note">El peso que quieres que tenga cada producto. Pon 0 en lo que quieras ir vaciando y desmarca lo que no forma parte del plan, como un depósito. Los inmuebles no entran.</p>
+    <div class="cipesos" id="ciPesos"></div>
+    <div class="cisuma" id="ciSuma" aria-live="polite"></div>
+    <div class="seg" role="group" aria-label="Rellenar los pesos">
+      <button type="button" class="pill" id="ciIgual">A partes iguales</button>
+      <button type="button" class="pill" id="ciHoy">Como está hoy</button>
+    </div>
+    <b class="rotulo">Cuándo avisarte</b>
+    <p class="note mt0">Si un producto se aleja de su peso más de:</p>
+    <div class="seg" id="ciBanda" role="group" aria-label="Margen antes de avisar">
+      <button type="button" class="pill" data-v="3" aria-pressed="false">3 puntos</button>
+      <button type="button" class="pill" data-v="5" aria-pressed="true">5 puntos</button>
+      <button type="button" class="pill" data-v="10" aria-pressed="false">10 puntos</button>
+      <button type="button" class="pill" data-v="0" aria-pressed="false">Nunca</button>
+    </div>
+    <label class="check"><input type="checkbox" id="ciAnual" checked><span>Y una vez al año, un año después del último rebalanceo</span></label>
+    <p class="err" id="ciErr" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn danger" id="ciDel" hidden>Quitar</button>
+      <button type="button" class="btn" id="ciCancel">Cancelar</button>
       <button type="submit" class="btn primary">Guardar</button>
     </div>
   </form>
